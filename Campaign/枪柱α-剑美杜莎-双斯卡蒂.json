@@ -1,0 +1,161 @@
+{
+  "format": "witchalice.team",
+  "version": 1,
+  "name": "枪柱α·双斯卡蒂·助战剑美杜莎",
+  "server": "CH",
+  "support": {
+    "servant": "美杜莎(Saber)",
+    "checkLevel": true,
+    "limitRefresh": false,
+    "refresh": 4,
+    "otherwise": "stop"
+  },
+  "plan": {
+    "waves": [
+      {
+        "turns": [
+          {
+            "do": [
+              {
+                "skill": [
+                  2,
+                  2
+                ]
+              },
+              {
+                "skill": [
+                  1,
+                  1
+                ],
+                "target": 2
+              },
+              {
+                "skill": [
+                  1,
+                  2
+                ]
+              },
+              {
+                "skill": [
+                  1,
+                  3
+                ],
+                "target": 2
+              },
+              {
+                "skill": [
+                  3,
+                  1
+                ],
+                "target": 2
+              },
+              {
+                "skill": [
+                  3,
+                  2
+                ]
+              },
+              {
+                "skill": [
+                  3,
+                  3
+                ],
+                "target": 2
+              },
+              {
+                "master": 3,
+                "swap": [
+                  3,
+                  1
+                ]
+              },
+              {
+                "skill": [
+                  3,
+                  1
+                ]
+              },
+              {
+                "skill": [
+                  3,
+                  2
+                ],
+                "target": 2
+              },
+              {
+                "skill": [
+                  3,
+                  3
+                ],
+                "target": 2
+              },
+              {
+                "master": 1
+              }
+            ],
+            "cards": "colour:quick",
+            "chain": [
+              1,
+              2,
+              3
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "run": {
+    "times": 1,
+    "apples": [
+      "gold"
+    ],
+    "lanterns": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "stop": {
+      "bondMax": true
+    },
+    "swapOn": false,
+    "swapAuto": false,
+    "teapot": false,
+    "stormpod": false,
+    "leftoverAp": false
+  },
+  "party": "grand",
+  "editParty": false,
+  "supportPlace": 2,
+  "servants": [
+    "斯卡哈·斯卡蒂",
+    "美杜莎(Saber)",
+    "斯卡哈·斯卡蒂(Ruler)",
+    "奥伯龙",
+    "徐福",
+    "克里斯托弗·哥伦布"
+  ],
+  "ces": [
+    "魔道元帅",
+    null,
+    "月海原学园之王",
+    "万华镜",
+    "迦勒底晚餐时光",
+    null
+  ],
+  "master": {
+    "equip": "决战用迦勒底制服",
+    "look": 0,
+    "level": 10
+  },
+  "quest": {
+    "war": 407,
+    "id": 4000842,
+    "name": "类星体·创世记 追忆战α",
+    "warName": "终章",
+    "spot": "Lostbelt-No.7",
+    "ap": 40
+  }
+}

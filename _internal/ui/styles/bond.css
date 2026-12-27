@@ -1,0 +1,100 @@
+/* 羁绊 (pages/bond.js) in the new layout: the tool bar, the quest's options, the
+   party as a table, the candidates and the owned CEs side by side, then 最大羁绊.  The
+   pieces inside (CE pickers, the ranking, the breakdown) keep witch.css's bond-*
+   rules; this file lays them out on the cards. */
+.bd-opts { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+.bd-opts .ell { max-width: 200px; color: var(--muted); font-size: 12px; }
+.bd-status { flex: none; margin: -6px 2px; color: var(--muted); font-size: 12px; }
+.bd-progress { flex: none; display: flex; align-items: center; gap: 12px; padding: 0 20px 10px; font-size: 12px; color: var(--muted); }
+.bd-progress > .k-track { flex: 1; }
+.bd-progress > b { min-width: 34px; text-align: right; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+
+.bd .bond-party { width: auto; }
+.bd .bond-table { grid-template-columns: minmax(82px, max-content) minmax(170px, 1.15fr) minmax(190px, 1.2fr) 108px 78px 74px 136px 90px; }
+.bd .bond-table.is-grand { grid-template-columns: minmax(82px, max-content) minmax(160px, 1fr) minmax(210px, 1.4fr) 108px 78px 74px 136px 90px; }
+.bd .bond-row > * { padding: 7px 6px; border-bottom: .5px solid var(--k-sep); }
+.bd .bond-row > :first-child { padding-left: 2px; }
+.bd .bond-row.is-head > * { padding: 0 6px 6px; font-size: 11px; letter-spacing: .02em; color: var(--muted); }
+.bd .bond-row.is-head > :nth-child(n+5) { justify-content: flex-end; }
+.bd .bond-row.is-head > :nth-child(6) { justify-content: flex-start; }
+.bd .bond-row:last-child > * { border-bottom: 0; }
+.bd .bond-row.is-support > * { background: rgb(var(--k-au) / .06); }
+.bd .bond-svt img, .bd .bond-face-empty { width: 36px; height: 36px; border-radius: 9px; border: 0; box-shadow: 0 0 0 .5px rgb(var(--k-lit) / .25); }
+.bd .bond-face-empty { box-shadow: none; border: 1px dashed rgb(var(--k-au) / .5); color: var(--gold); }
+.bd .bond-svt-name { font-weight: 700; }
+.bd .bond-ce-pick { height: 36px; border: 0; border-radius: 9px; background: var(--k-ctl); box-shadow: var(--k-rim); }
+.bd .bond-ce-pick:hover:not(:disabled) { background: var(--k-ctl-hi); box-shadow: inset 0 0 0 .5px rgb(var(--k-au) / .5), 0 2px 8px rgb(0 0 0 / .2); }
+.bd .bond-ce-pick i { color: var(--gold); }
+.bd .bond-ce-img { border-radius: 6px; }
+/* Normal and reward pickers share a column. The owner's dedicated slot is filled on transfer. */
+.bd .bond-ce.is-grand { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px 6px; }
+.bd .bond-ce.is-grand > .bond-ce-line { display: contents; }
+.bd .bond-ce.is-grand .bd-personal { grid-column: 1 / -1; display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 11px; }
+.bd .bd-slot-kind { color: var(--gold); font-size: 11px; flex: none; }
+.bd .bond-event { gap: 4px; }
+.bd .bond-event input { width: 46px; padding: 0 6px; }
+.bd .bond-now { gap: 4px; }
+.bd .bond-now select { width: 58px; padding: 0 18px 0 7px; background-position: right 6px center, 0 0; }
+.bd .bond-next { flex-direction: row; align-items: center; justify-content: flex-end; gap: 6px; font-variant-numeric: tabular-nums; }
+.bd .bond-next > b, .bd .bond-next > .hint { min-width: 44px; text-align: right; white-space: nowrap; }
+.bd .bond-next b { font-size: 13px; line-height: 1.2; }
+.bd .bond-next input { width: 72px; padding: 0 6px; text-align: right; }
+.bd .bond-result, .bd .bond-need { align-items: flex-end; width: 100%; text-align: right; font-variant-numeric: tabular-nums; }
+.bd .bond-row > :nth-child(n+7) { justify-content: flex-end; }
+.bd-total { flex: none; display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: .5px solid var(--k-sep); color: var(--muted); font-size: 12px; }
+.bd-total > b { font-size: 24px; line-height: 1; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+
+.bd-pool { flex: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; align-items: start; }
+.bd-run { display: flex; align-items: center; gap: 10px; margin: 8px 0 2px; }
+.bd .bond-rank-row { grid-template-columns: 24px 92px minmax(0, 1fr) auto; gap: 12px; padding: 7px 2px; border-bottom: .5px solid var(--k-sep); }
+.bd .bond-rank-party { gap: 4px 10px; }
+.bd .bond-rank-detail { border-bottom: .5px solid var(--k-sep); padding-left: 34px; }
+.bd-facts { display: flex; flex-direction: column; }
+.bd-facts > div { display: flex; align-items: center; min-height: 30px; }
+.bd-facts > div + div { border-top: .5px solid var(--k-sep); }
+.bd-facts > div > span { flex: 1; color: var(--muted); }
+.bd-facts > div > b { font-variant-numeric: tabular-nums; }
+.bd .bond-cand-list { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 112px; margin-top: 6px; }
+.bd-acts { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.bd-notes { flex: none; padding: 0 2px; color: var(--weak); font-size: 11px; line-height: 1.7; white-space: pre-wrap; }
+/* the owned CEs, in their dialog */
+.modal .bond-own-scroll { height: min(380px, calc(100vh - 330px)); }
+
+/* a narrow window: tighter columns, and the table scrolls sideways rather than being cut */
+.bd .bond-party { overflow-x: auto; }
+@media (max-width: 1100px) {
+  .bd .bond-table { grid-template-columns: minmax(64px, max-content) minmax(120px, 1fr) minmax(150px, 1.1fr) 96px 64px 70px 122px 76px; }
+  .bd .bond-table.is-grand { grid-template-columns: minmax(64px, max-content) minmax(120px, 1fr) minmax(160px, 1.2fr) 96px 64px 70px 122px 76px; }
+  .bd .bond-next input { width: 60px; }       /* 60 + 6 gap + 44 runs + 12 padding = 122 */
+}
+
+/* the CE picker's panel: the CE pointed at, large (extras.css makes every bond CE icon 28 px, this one too) */
+.bond-spot .bond-spot-img { width: 72px; height: 72px; border-radius: 10px 16px 10px 10px; font-size: 20px; }
+/* the spot keeps one height whatever CE is pointed at: a taller one moved the tiles under
+   the pointer, which then pointed at another CE (the picker jumped); the full text is the tile's hover */
+.bd .bond-spot, .bond-spot { height: 96px; min-height: 0; overflow: hidden; }
+.bond-spot-text { align-content: center; gap: 2px; max-height: 78px; overflow: hidden; }
+.bond-spot-name b { line-height: 1.2; }
+.bond-spot-note { font-size: 12px; line-height: 1.4; white-space: pre-line; overflow: hidden;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.bond-spot-only { font-size: 12px; line-height: 1.4; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* the shared CE picker (components/cepicker.js): rounded CE faces; each tile's ☆ (常用礼装)
+   in its top-right corner and 🗑 in its top-left, seen when the tile is pointed at (the ☆ also
+   while the CE is one, the 🗑 while it asks again); their discs follow the theme */
+.bond-ce-grid .bond-tile-img { border-radius: 12px; }
+.bond-ce-grid .bond-tile-img.is-custom, .bond-ce-grid .bond-tile-img.is-none { border-radius: 12px; }
+.ce-tile { position: relative; min-width: 0; display: grid; }
+/* .ce-del: the CE picker's delete, inside its tile (a support row's × is witch.css's, inline) */
+.ce-fav, .ce-tile .ce-del { position: absolute; top: 0; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--k-glass); box-shadow: 0 0 0 .5px var(--k-sep), 0 1px 4px rgb(0 0 0 / .25); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  color: var(--muted); font-size: 13px; line-height: 22px; cursor: pointer; opacity: 0; transition: opacity .15s, color .15s, background .15s; }
+.ce-fav { right: 6px; }
+.ce-tile .ce-del { left: 6px; font-size: 11px; }
+.ce-tile:hover :is(.ce-fav, .ce-del), .ce-fav:focus-visible, .ce-tile .ce-del:focus-visible, .ce-fav.is-on, .ce-tile .ce-del.is-armed { opacity: 1; }
+.ce-fav.is-on, .ce-fav:hover { color: var(--star, #F3C969); }
+.ce-tile .ce-del:hover { color: var(--error); }
+.ce-tile .ce-del.is-armed { width: auto; padding: 0 8px; border-radius: 11px; background: var(--error); color: #FFF; font-size: 11px; font-weight: 700; white-space: nowrap; z-index: 1; }
+.ce-fav.is-spot { position: static; opacity: 1; margin-left: 4px; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; font-size: 16px; }
+/* the star's gold: the dark theme's warm yellow is lost on a light disc, so a deeper one there */
+:root { --star: #F3C969; }
+[data-theme="light"] { --star: #B07D12; }

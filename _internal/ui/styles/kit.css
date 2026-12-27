@@ -1,0 +1,131 @@
+/* The redesigned pages' shared pieces (k-*): a page is a tool bar over a column of
+   cards.  One design in two tones:
+     the ground   the wallpaper (--wall, set by the shell), the same picture in both
+                  themes: as it is in light, only its lines in dark (--wall-dark, etched
+                  by core/wallpaper.js: faint grey ink on pure black)
+     the glass    the sidebar and every card are one material: a thin translucent
+                  pane with a hairline, blurring what little is behind it.  White
+                  glass in light, smoked glass in dark (dense enough that the
+                  picture never runs under text, and unblurred: a blur over faint lines on
+                  black shows nothing and costs the GPU); no drop shadows in dark,
+                  a soft one in light where glass on a pale ground needs lifting
+     the controls flat fills a step off the glass, no gradients, glows or lit
+                  edges; the gold is the accent: a tint on primary buttons, a fill
+                  only on a page's one main action
+   Colours come from witch.css's own (--fg, --muted, --weak, --gold); --k-lit is the
+   hairline and fill colour as an rgb triple (white on dark, ink on light).
+   Pages move here one at a time; the others keep witch.css's classes. */
+:root[data-theme="dark"] { --hue: 240; --sat: 3%; }
+[data-theme="light"] .app.has-wallpaper { background-image: var(--wall); }
+[data-theme="dark"] .app { background: #000; }
+[data-theme="dark"] .app::before { background: var(--wall-dark, none) center / cover no-repeat; }
+.app { --k-lit: 255 255 255; --k-au: 230 217 176;
+  --k-glass: rgb(22 22 24 / .8); --k-fill: rgb(255 255 255 / .05); --k-fill-2: rgb(255 255 255 / .1); --k-sep: rgb(255 255 255 / .09);
+  --k-ctl: linear-gradient(rgb(255 255 255 / .1), rgb(255 255 255 / .1)); --k-ctl-hi: linear-gradient(rgb(255 255 255 / .15), rgb(255 255 255 / .15));
+  --k-rim: 0 0 0 0 transparent; --k-well: rgb(255 255 255 / .06); --k-card-rim: inset 0 0 0 .5px rgb(255 255 255 / .1); --k-blur: none;
+  --k-accent: #C9AE6A; --k-on-accent: #1C1C1C; }
+[data-theme="light"] .app { --k-lit: 46 42 70; --k-au: 138 107 31;
+  --k-glass: rgb(255 255 255 / .62); --k-fill: rgb(var(--k-lit) / .05); --k-fill-2: rgb(var(--k-lit) / .1); --k-sep: rgb(var(--k-lit) / .12);
+  --k-ctl: linear-gradient(#FFF, #FFF); --k-ctl-hi: linear-gradient(#F4F4F6, #F4F4F6);
+  --k-rim: 0 0 0 .5px rgb(0 0 0 / .14), 0 1px 1.5px rgb(0 0 0 / .08); --k-well: rgb(255 255 255 / .7); --k-card-rim: inset 0 0 0 .5px rgb(255 255 255 / .9), 0 4px 18px hsl(var(--hue) 30% 30% / .09); --k-blur: blur(24px);
+  --k-accent: #8A6B1F; --k-on-accent: #FFF; }
+
+.page.k-page { padding: 0; gap: 0; flex-direction: column; overflow: hidden; font-size: 13px; letter-spacing: .02em; }
+.k-bar { flex: none; display: flex; align-items: center; gap: 8px; min-height: 54px; padding: 0 20px; }
+.k-bar > h1 { margin: 0 8px 0 0; font-size: 20px; font-weight: 700; letter-spacing: .06em; white-space: nowrap; }
+.k-bar > small { color: var(--muted); font-size: 11px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k-body { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 14px; padding: 0 20px 18px; }
+.k-card { flex: none; display: flex; flex-direction: column; min-width: 0; padding: 12px 14px; border-radius: 12px; background: var(--k-glass);
+  -webkit-backdrop-filter: var(--k-blur); backdrop-filter: var(--k-blur); box-shadow: var(--k-card-rim); }
+.k-card > header { flex: none; display: flex; align-items: center; gap: 8px; min-height: 26px; margin-bottom: 8px; }
+.k-card > header > h2 { margin: 0; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.k-card > header > small, .k-note { color: var(--muted); font-size: 11px; line-height: 1.5; }
+.k-grow { flex: 1; min-width: 0; }
+.k-num { font-variant-numeric: tabular-nums; }
+.k-link { border: 0; padding: 0; background: none; color: var(--gold); font: inherit; font-size: 12px; cursor: pointer; text-decoration: none; }
+.k-link:hover { color: var(--gold-hi); text-decoration: underline; }
+.k-link:disabled { opacity: .45; cursor: default; text-decoration: none; }
+
+/* buttons: a flat fill a step off the surface; the primary is the accent, flat */
+.k-btn { flex: none; height: 28px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 7px; background: var(--k-ctl); box-shadow: var(--k-rim); color: var(--fg); font: inherit; white-space: nowrap; cursor: pointer;
+  transition: background-color .12s, opacity .12s; }
+a.k-btn, a.k-btn:hover { text-decoration: none; }
+.k-btn:hover:not(:disabled) { background: var(--k-ctl-hi); }
+.k-btn:active:not(:disabled) { opacity: .75; }
+.k-btn:disabled { opacity: .4; cursor: default; }
+.k-btn.small { height: 24px; padding: 0 9px; border-radius: 6px; font-size: 12px; }
+.k-btn.pop::after { content: ""; width: 5px; height: 5px; margin: -3px 1px 0 4px; border: solid var(--muted); border-width: 0 1.4px 1.4px 0; transform: rotate(45deg); }
+/* the primary is tinted with the accent; only a page's one main action (.big) is filled */
+.k-btn.primary { background: rgb(var(--k-au) / .18); box-shadow: none; color: var(--gold-hi); font-weight: 600; }
+.k-btn.primary:hover:not(:disabled) { background: rgb(var(--k-au) / .26); }
+.k-btn.primary.big { background: var(--k-accent); color: var(--k-on-accent); }
+.k-btn.primary.big:hover:not(:disabled) { background: var(--k-accent); filter: brightness(1.06); }
+.k-btn.plain { background: none; box-shadow: none; color: var(--gold); padding: 0 8px; }
+.k-btn.plain:hover:not(:disabled) { background: rgb(var(--k-lit) / .08); }
+.k-btn.big { height: 34px; width: 100%; justify-content: center; border-radius: 8px; font-size: 14px; }
+
+/* fields */
+.k-field { height: 28px; min-width: 0; padding: 0 9px; border: 0; border-radius: 7px; outline: none; background: var(--k-well); box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .16); color: var(--fg); font: inherit; user-select: text; transition: box-shadow .12s; }
+.k-field:hover:not(:disabled) { box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .3); }
+.k-field:focus { box-shadow: inset 0 0 0 1px var(--k-accent), 0 0 0 3px rgb(var(--k-au) / .25); }
+.k-field:disabled { opacity: .4; }
+.k-field::placeholder { color: var(--weak); font-size: 11px; }
+input.k-field[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+input.k-field[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+select.k-field { appearance: none; -webkit-appearance: none; padding-right: 24px; text-overflow: ellipsis; cursor: pointer; background-color: transparent; background-image: var(--k-chevron), var(--k-ctl); background-repeat: no-repeat; background-position: right 8px center, 0 0; background-size: 9px, 100% 100%; box-shadow: var(--k-rim);
+  --k-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.500 4.500L6 8l3.500-3.500' fill='none' stroke='%23A0A0A8' stroke-width='1.600' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+select.k-field:hover:not(:disabled) { box-shadow: var(--k-rim); background-image: var(--k-chevron), var(--k-ctl-hi); }
+.k-label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.k-label > span:first-child { color: var(--muted); font-size: 12px; }
+
+/* a switch: a checkbox drawn as a track and a knob */
+.k-sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+.k-sw > input { position: absolute; opacity: 0; width: 0; height: 0; }
+.k-sw > i { flex: none; position: relative; width: 32px; height: 19px; border-radius: 10px; background: rgb(120 120 128 / .32); transition: background-color .16s; }
+.k-sw > i::before { content: ""; position: absolute; left: 2px; top: 2px; width: 15px; height: 15px; border-radius: 50%; background: #FFF; box-shadow: 0 1px 2px rgb(0 0 0 / .3); transition: left .16s; }
+.k-sw > input:checked + i { background: var(--k-accent); }
+.k-sw > input:checked + i::before { left: 15px; }
+.k-sw > input:disabled + i { opacity: .45; }
+.k-sw > input:focus-visible + i { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+
+.k-pill { flex: none; height: 20px; padding: 0 8px; display: inline-flex; align-items: center; border-radius: 10px; background: var(--k-fill-2); font-size: 11px; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.k-pill.ok { color: var(--success); background: color-mix(in srgb, var(--success) 15%, transparent); }
+.k-pill.bad { color: var(--error); background: color-mix(in srgb, var(--error) 15%, transparent); }
+.k-track { display: block; height: 4px; border-radius: 2px; background: var(--k-fill-2); overflow: hidden; }
+.k-track > i { display: block; height: 100%; border-radius: 2px; background: var(--k-accent); transition: width .3s; }
+
+/* a pair or a few choices in one track */
+.k-seg { flex: none; display: inline-flex; padding: 2px; border-radius: 8px; background: rgb(var(--k-lit) / .08); }
+.k-seg > button { min-width: 26px; height: 22px; padding: 0 9px; border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+.k-seg > button.is-on { background: rgb(255 255 255 / .16); box-shadow: 0 1px 2px rgb(0 0 0 / .2); font-weight: 600; }
+[data-theme="light"] .k-seg > button.is-on { background: #FFF; box-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 1px 2px rgb(0 0 0 / .12); }
+.k-seg > button:disabled { opacity: .4; cursor: default; }
+.k-stepper { flex: none; display: inline-flex; border-radius: 7px; overflow: hidden; background: var(--k-ctl); box-shadow: var(--k-rim); }
+.k-stepper > button { width: 26px; height: 24px; border: 0; background: none; color: var(--fg); font: inherit; font-size: 14px; cursor: pointer; }
+.k-stepper > button + button { border-left: .5px solid var(--k-sep); }
+.k-stepper > button:hover:not(:disabled) { background: rgb(var(--k-lit) / .08); }
+.k-stepper > button:disabled { opacity: .35; cursor: default; }
+
+/* Hover tooltips (core/tooltip.js): a small solid bubble in the popup menus' pane
+   (.menu, the dropdowns' lists), with a hairline, one shadow and an arrow at what it
+   is about; the first of several lines a heading over a rule.  It fades in and leans
+   toward the element.  The bubble sits on <body>, outside .app, so its colours are its own. */
+.tip { --tip-bg: rgb(36 36 40); --tip-rim: rgb(255 255 255 / .13); --tip-head: #FFF; --tip-text: rgb(242 241 236 / .84); --tip-rule: rgb(255 255 255 / .12);
+  position: fixed; z-index: 10000; max-width: 280px; padding: 6px 10px 7px; border-radius: 8px; pointer-events: none;
+  background: var(--tip-bg); color: var(--tip-text); box-shadow: 0 0 0 .5px var(--tip-rim), 0 6px 20px rgb(0 0 0 / .42), 0 1px 3px rgb(0 0 0 / .3);
+  font-family: inherit; font-size: 12px; font-weight: 400; line-height: 1.5; letter-spacing: .01em; text-align: left; white-space: normal; overflow-wrap: anywhere;
+  opacity: 0; transform: translateY(-3px); transition: opacity .14s ease-out, transform .14s ease-out; }
+.tip[popover] { inset: auto; margin: 0; border: 0; overflow: visible; }     /* the browser's popover box: only ours */
+/* the arrow: a square turned on its point, half under the bubble, its outer edges in the hairline */
+.tip::before { content: ""; position: absolute; left: calc(var(--tip-arrow, 50%) - 4px); width: 8px; height: 8px; transform: rotate(45deg); background: var(--tip-bg); }
+.tip[data-side="below"]::before { top: -4px; box-shadow: -.5px -.5px 0 var(--tip-rim); }
+.tip[data-side="above"]::before { bottom: -4px; box-shadow: .5px .5px 0 var(--tip-rim); }
+.tip > * { position: relative; }                                             /* the text over the arrow's corner */
+.tip[data-side="above"] { transform: translateY(3px); }
+.tip.is-on { opacity: 1; transform: none; }
+.tip-head { color: var(--tip-head); font-weight: 600; }
+.tip-head + .tip-line { margin-top: 4px; padding-top: 4px; border-top: .5px solid var(--tip-rule); }
+.tip-line + .tip-line { margin-top: 2px; }
+[data-theme="light"] .tip { --tip-bg: #FFF; --tip-rim: rgb(0 0 0 / .12); --tip-head: #1C1A2E; --tip-text: rgb(38 36 58 / .8); --tip-rule: rgb(0 0 0 / .09);
+  box-shadow: 0 0 0 .5px var(--tip-rim), 0 6px 20px rgb(40 36 70 / .16), 0 1px 3px rgb(40 36 70 / .1); }
+@media (prefers-reduced-motion: reduce) { .tip { transition: none; } }

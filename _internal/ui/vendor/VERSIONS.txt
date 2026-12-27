@@ -1,0 +1,7 @@
+Pinned copies of the UI libraries (npm packages, ESM builds). Update all together and rerun the tests.
+
+preact.js  preact@10.29.8  dist/preact.module.js  sha256 25a5df7e9f628a587743c4641a368737a3b218f28ef738ba0376a2d5bdfc948c
+hooks.js  preact@10.29.8  hooks/dist/hooks.module.js  sha256 b1d3259c155bf0ae927d69dd7d0053db272db9c507ece0ac06a536fefd8c307c
+htm.js  htm@3.1.1  dist/htm.module.js  sha256 ab33dd3f38059b9be4d5f5350128eefb2356639c4e0bbe9d9e8b3ba75847e9e4
+signals.js  @preact/signals@2.11.3  dist/signals.module.js  sha256 7fb5644ba4257a9e79085e3db2cec61d78fcc1eb0661b92e2d9ba5a05213f2f1
+signals-core.js  @preact/signals-core@1.14.4  dist/signals-core.module.js  sha256 09550c9fea0ab36b1c12e9ff0bdc2a26ed310dd5a386197371f3677f44dae63a

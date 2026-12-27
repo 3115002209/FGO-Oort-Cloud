@@ -1,0 +1,9 @@
+{
+  "about": "Constants the program (Python: witchalice/constants.py reads this file) and the UI (ui/core imports it as JSON) both use: one copy, so the two can't drift. stageOf: the 灵基 picture (1-4) each battle limit count 0-4 shows, the 1st and 2nd ascension sharing one (witchalice_app/bond.py FORM_STAGE, ui/core/sim/forms.js STAGE_OF). pillarWar: 终章's war, its every quest a pillar fight's; pillarQuests: the 决断战 / 追忆战 quest ids, [first, last] (witchalice/files/team.py is_pillar, ui/core/sim/pillar.js isPillarQuest). pillarClasses: each pillar's enemy class, in quest order: 决断战 4000751-58 one each, 追忆战 4000801-48 six each (witchalice/constants.py pillar_class, ui/core/sim/pillar.js pillarClass; tests/test_quests.py checks them against the quests' enemies). maxOwnGrand: Grand servants of one's own in a 冠位战 party, the support may be one more (team.py MAX_GRAND; ui/core/team.js MAX_GRAND counts the support too: this + 1). maxPillarGrand: 终章柱子战's Grand servants in all, the support's included (MAX_PILLAR_GRAND in both).",
+  "stageOf": {"0": 1, "1": 2, "2": 2, "3": 3, "4": 4},
+  "pillarWar": 407,
+  "pillarQuests": [[4000751, 4000758], [4000801, 4000848]],
+  "pillarClasses": ["berserker", "rider", "caster", "assassin", "archer", "saber", "lancer", "pretender"],
+  "maxOwnGrand": 1,
+  "maxPillarGrand": 6
+}

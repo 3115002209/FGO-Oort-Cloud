@@ -1,0 +1,41 @@
+/* 版本更新 (pages/update.js): on settings.css's two columns (.st), the release
+   and the local packages on the left, the changelog on the right. */
+.up-pad { padding: 0 20px; }
+.up-status { margin: 4px 0 6px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.up-status.is-new { color: var(--gold-hi); font-weight: 600; }
+.up-status.is-bad, .up-bad { color: var(--error); }
+.up-release { padding: 8px 0; }
+.up-release + .up-release { border-top: .5px solid var(--k-sep); }
+.up-release-head { display: flex; align-items: baseline; gap: 8px; }
+.up-release-head > small { color: var(--muted); font-size: 11px; }
+.up-h3 { margin: 8px 0 2px; font-size: 12px; font-weight: 600; }
+.up-list { margin: 4px 0 0; padding-left: 18px; font-size: 12px; line-height: 1.6; }
+.up-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.up-actions > small, .up-package small { color: var(--muted); font-size: 11px; }
+.up-progress { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; }
+.up-progress > .k-track { flex: 1; }
+.up-package b { font-variant-numeric: tabular-nums; }
+.up-changelog { min-height: 0; overflow: hidden auto; }
+.up-drop {
+  margin: 8px 0 10px; padding: 16px 12px; text-align: center;
+  border: 1px dashed var(--k-sep); border-radius: 8px;
+  background: color-mix(in srgb, var(--k-sep) 18%, transparent);
+  color: var(--muted); font-size: 12px; line-height: 1.5;
+  transition: border-color .15s ease, background .15s ease, color .15s ease;
+}
+.up-drop.is-active {
+  border-color: var(--gold-hi); color: var(--gold-hi);
+  background: color-mix(in srgb, var(--gold-hi) 12%, transparent);
+}
+.up-drop > p { margin: 0; }
+.up-picked { margin: 4px 0 8px; padding-top: 4px; border-top: .5px solid var(--k-sep); }
+
+.up-package { align-items: center; }
+.up-package > .k-grow {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0;
+}
+.up-pkg-title { display: flex; align-items: baseline; gap: 8px; min-width: 0; max-width: 100%; }
+.up-pkg-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.up-pkg-meta { display: flex; flex-wrap: wrap; column-gap: 0; row-gap: 2px; }
+.up-pkg-bit { white-space: nowrap; }
+.up-package > .k-btn { flex: none; }

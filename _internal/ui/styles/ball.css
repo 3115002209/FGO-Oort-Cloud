@@ -1,0 +1,147 @@
+/* The floating ball (ball.html, ball.js): a 56px ball that opens to a 272×188 panel.
+   The page is one flat pane that fills its window.  Windows cuts the window round, 1px within
+   the ball's edge, and lays the edge over the cut: the smooth outline, its shadow and the
+   panel's hairline are Python's (witchalice_app/ball.py Edge), in the same --pane.  So nothing may be
+   drawn in the outermost 2px, and nothing outside the ball or the panel can be: the
+   tooltips have a window of their own (ball.js, ball.py Tip).
+   The ball keeps the corner it is in while the window grows, and the panel's head sits beside
+   it: at the top, or at the foot with the panel's buttons.  Loaded after witch.css (colours,
+   font) and kit.css (k-*); .app is here for the k-* colours only, its sidebar grid and
+   wallpaper are taken off again.
+
+   Look (DESIGN.md §1–4): one flat pane, for the ball and the panel alike.  No gradients,
+   glows or tiles in the panel.  Dark is black and white, red for a
+   failure only; light has the app's brass.  The app's witch on her moon stands in it when
+   nothing runs.  Nothing moves by itself: it lies over a running game, and every frame drawn
+   here is taken from that.  Only a change is animated, once. */
+html, body, #ball { height: 100%; }
+[data-theme] { --pane: #17171A; }
+[data-theme="light"] { --pane: #FDFDFE; }
+html, body { background: var(--pane); }
+body { letter-spacing: .02em; }
+
+[data-theme] .app.ball-app {
+  --rail: rgb(255 255 255 / .15); --ring: #FFFFFF; --mark: #F4F4F4; --stop: #FFFFFF; --bad: #F0666B;
+  --fg: #FFFFFF; --muted: #A3A3A6; --gold: #FFFFFF; --error: var(--bad);
+  display: block; position: fixed; width: 56px; height: 56px; background: none; color: var(--fg); }
+[data-theme="light"] .app.ball-app {
+  --rail: rgb(46 42 70 / .11); --ring: #A9842F; --mark: #8A6B1F; --stop: #B3363C; --bad: #C5434A;
+  --fg: #24211B; --muted: #6C6A76; --gold: #7D5F17; }
+[data-theme] .app.ball-app::before { content: none; }
+[data-theme] .app.ball-app.is-open { width: 272px; height: 188px; }
+.ball-app.at-left { left: 0; }
+.ball-app.at-right { right: 0; }
+.ball-app.at-top { top: 0; }
+.ball-app.at-bottom { bottom: 0; }
+
+.ball { position: absolute; z-index: 1; width: 56px; height: 56px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--fg); cursor: pointer; touch-action: none; }
+.at-left > .ball { left: 0; }
+.at-right > .ball { right: 0; }
+.at-top > .ball { top: 0; }
+.at-bottom > .ball { bottom: 0; }
+.ball > * { grid-area: 1 / 1; pointer-events: none; transition: transform .14s ease-out; }
+.is-open > .ball > * { transform: scale(.86); }
+.ball:hover > * { transform: scale(1.04); }
+.is-open > .ball:hover > * { transform: scale(.9); }
+.ball-app > .ball.is-pressed > * { transform: scale(.94); }    /* not :active, which a drag taken over by Windows would leave on */
+.is-open > .ball.is-pressed > * { transform: scale(.82); }
+.ball:focus-visible { outline-offset: -5px; border-radius: 50%; }
+
+/* Keep the portrait inside the native 56px circular window and its AP ring. */
+.ball-moon { width: 43px; height: 43px; border-radius: 50%; background: url("/ui/img/mark.png") center / cover no-repeat; box-shadow: inset 0 0 0 1px #cceaff80; }
+.ball-app.is-open .ball-panel { background: linear-gradient(130deg,#1d3471b0,transparent 75%); }
+[data-theme="light"] .ball-app.is-open .ball-panel { background: linear-gradient(130deg,#a9cdff73,transparent 75%); }
+.ball-app.is-open .ball-head > small { color: var(--muted); }
+.ball.is-loading > .ball-moon { opacity: .4; }
+
+.ball-ring { width: 56px; height: 56px; fill: none; stroke-width: 2.5; }
+.ball-ring > g { transform: rotate(-90deg); transform-origin: 28px 28px; }
+.ball-ring circle { transition: stroke-dasharray .5s cubic-bezier(.3, .7, .3, 1); }
+.ball-ring .is-rail { stroke: var(--rail); }
+.ball-ring .is-part { stroke: var(--ring); stroke-linecap: round; }
+.ball-ring .is-part.is-endless { stroke-linecap: butt; }
+.ball.is-failed { --ring: var(--bad); }
+.ball.is-lost { --ring: var(--rail); }
+[data-theme="light"] .ball.is-done { --ring: #2B8A5F; }
+.ball-app:not(.is-open) .ball:is(.is-failed, .is-done) .ball-count { animation: ball-land .3s ease-out; }
+@keyframes ball-land { from { opacity: 0; transform: scale(.85); } }
+
+.ball-count { display: flex; flex-direction: column; align-items: center; line-height: 1; letter-spacing: 0; white-space: nowrap; }
+.ball-count > b { font-size: 20px; font-weight: 700; }
+.ball-count.is-3 > b { font-size: 16px; }
+.ball-count.is-4 > b { font-size: 13.5px; }
+.ball-count > small { margin-top: 2px; color: var(--muted); font-size: 10px; font-weight: 600; }
+:is(.is-failed, .is-done) > .ball-count > small { color: var(--fg); }
+.ball-count > i { margin-bottom: 1px; color: var(--gold); font-size: 9.5px; font-style: normal; font-weight: 700; }
+.ball-count:has(> i) > b { font-size: 15px; }
+.ball-count.is-4:has(> i) > b { font-size: 13px; }
+.ball-count:has(> i) > small { margin-top: 1px; font-size: 9.5px; }
+.ball-mark { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+:is(.is-failed, .is-done) .ball-mark { color: var(--ring); }
+.is-lost .ball-mark { width: 24px; height: 24px; color: var(--muted); stroke-width: 1.8; }
+/* another emulator's task failed while this ring goes on; on the ring, within the ball's edge */
+.ball-bad { position: relative; z-index: 1; align-self: start; justify-self: end; width: 12px; height: 12px; margin: 8px 8px 0 0; display: grid; place-items: center; border-radius: 50%; background: var(--bad); box-shadow: 0 0 0 1.5px var(--pane); color: #FFF; font-size: 10px; font-weight: 700; line-height: 1; }
+
+/* tucked into the screen's edge, only the 20px of the ball on this side of it are seen (ball.py SHOWS): there, in
+   place of its face, the ring's arc as a gauge, and a small mark when something ended.  Drawn for the right edge.
+   Its face fades only on the way in: out again it is there at once, or the ball would be empty for a moment */
+.ball.is-tucked > :not(.ball-sliver) { opacity: 0; transition: opacity .14s ease-out; }
+.ball-sliver { position: relative; width: 56px; height: 56px; animation: ball-open .18s ease-out; }
+.ball-sliver.at-left > .ball-ring { transform: scaleX(-1); }
+.ball-sliver > i { position: absolute; top: 0; left: 6px; width: 14px; height: 56px; display: grid; place-items: center; }
+.ball-sliver.at-left > i { left: auto; right: 6px; }
+.ball-sliver .ball-mark { width: 13px; height: 13px; stroke-width: 3.6; }
+.is-lost > .ball-sliver .ball-mark { width: 14px; height: 14px; stroke-width: 2.4; }
+.ball-sliver .is-bad > .ball-mark { color: var(--bad); }
+.ball-sliver .ball-moon { width: 13px; height: 13px; }
+
+/* the panel: head 56px, rows, foot 34px; the ball stands in the head, or in the foot.  What is on it fades in */
+.ball-panel { position: absolute; inset: 0; display: grid; grid-template-rows: 56px minmax(0, 1fr) 36px; font-size: 12px; }
+.ball-panel > * { animation: ball-open .18s ease-out; }
+@keyframes ball-open { from { opacity: 0; } }
+.at-bottom > .ball-panel { grid-template-rows: 38px minmax(0, 1fr) 56px; }
+.ball-head { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 0 16px; }
+.at-bottom .ball-head { flex-direction: row; align-items: center; justify-content: space-between; gap: 10px; }
+.ball-head > b { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ball-head > small { min-width: 0; overflow: hidden; color: var(--muted); font-size: 10.5px; letter-spacing: .04em; text-overflow: ellipsis; white-space: nowrap; }
+.at-bottom .ball-head > small { flex: none; order: 1; }
+.at-bottom .ball-head.is-long > small { display: none; }
+.at-top.at-left .ball-head { padding-left: 60px; }
+.at-top.at-right .ball-head { padding-right: 60px; }
+.ball-panel :is(b, small).is-bad { color: var(--error); }
+.ball-foot { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 0 8px; }
+.at-bottom.at-left .ball-foot { padding-left: 60px; }
+.at-bottom.at-right .ball-foot { padding-right: 60px; }
+.ball-foot .k-btn { padding: 0 8px; }
+.k-btn.is-quiet { color: var(--muted); }
+.k-btn.is-quiet:hover:not(:disabled) { color: var(--fg); }
+
+/* between two hairlines, which stop short of the panel's edge */
+.ball-rows { display: flex; flex-direction: column; margin: 0 16px; padding: 0; border: solid var(--k-sep); border-width: 1px 0; overflow: hidden auto; list-style: none; scrollbar-width: auto; scrollbar-color: auto; }
+.ball-rows::-webkit-scrollbar { width: 3px; }
+.ball-rows::-webkit-scrollbar-thumb { border: 0; border-radius: 2px; background: var(--rail); }
+.ball-rows.is-empty { display: grid; place-items: center; color: var(--muted); font-size: 12px; text-align: center; }
+.ball-row { flex: 1 0 47px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; line-height: 16px; }
+.ball-row + .ball-row { border-top: 1px solid var(--k-sep); }
+.ball-row > * { grid-column: 1; }
+.ball-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.ball-line > b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ball-line > span { color: var(--fg); font-size: 12px; font-weight: 700; letter-spacing: 0; white-space: nowrap; }
+.ball-line > span > i { color: var(--muted); font-style: normal; font-weight: 400; }
+.ball-row > small { min-width: 0; overflow: hidden; color: var(--muted); font-size: 11px; line-height: 14px; text-overflow: ellipsis; white-space: nowrap; }
+.ball-row > .k-track { height: 3px; margin-top: 4px; background: var(--rail); }
+.ball-row > .k-track > i { background: var(--ring); transition: width .5s cubic-bezier(.3, .7, .3, 1); }
+.ball-row > .ball-stop { grid-column: 2; grid-row: 1 / span 4; align-self: center; margin-left: 14px; padding: 0 11px; color: var(--stop); background: color-mix(in srgb, var(--stop) 10%, transparent); box-shadow: none; }
+.ball-row > .ball-stop:hover:not(:disabled) { background: color-mix(in srgb, var(--stop) 18%, transparent); }
+/* one emulator, as mostly: it has the room of two, and says its team as well */
+.ball-row.is-only .ball-line > b { font-size: 13px; }
+.ball-row.is-only .ball-line > span { font-size: 15px; }
+.ball-row.is-only .ball-line > span > i { font-size: 11px; }
+.ball-row.is-only .ball-line > span.is-text { font-size: 12px; }
+.ball-row.is-only > small { margin-top: 2px; line-height: 15px; }
+.ball-row.is-only > small.is-bad { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; white-space: normal; }
+.ball-row.is-only > .k-track { margin-top: 8px; }
+
+.ball-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .ball-app * { transition: none !important; animation: none !important; } }

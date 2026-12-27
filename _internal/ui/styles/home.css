@@ -1,0 +1,379 @@
+/* 出击, the home page (pages/run.js), laid out as the game's party screen:
+     the quest strip      关卡 · 队伍编成 · 战斗
+     the stage            the six places in one row (front 1–3 | back 4–6), each card over
+                          its name and numbers, then 御主 at the row's end, or the task log
+     the dock             次数 · 回复 AP · the AP it takes · 出击设置 · 出击
+   Fits 1200×670 without scrolling; the stage takes whatever height is left. */
+.hm-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 20px 18px; }
+.hm .ell { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm .is-none { color: var(--weak); }
+
+/* a line of a dialog: a muted label, the value, an action */
+
+/* ---- the quest strip ---- */
+.hm-task { flex: none; padding: 7px 6px; display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, minmax(0, max-content)); }
+.hm-field { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding: 1px 12px; }
+.hm-field + .hm-field { border-left: .5px solid var(--k-sep); }
+.hm-field.is-edit { padding-left: 4px; cursor: pointer; }
+.hm-field.is-party + .hm-field.is-edit { border-left: 0; }
+.hm-field.is-edit > .k-sw { height: 26px; }
+.hm-field.is-warn > span { color: var(--warning); }
+.hm-field > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.hm-field select.k-field { width: auto; max-width: 160px; height: 26px; margin-left: -6px; font-size: 13px; font-weight: 600; }
+.hm-fval { min-width: 0; height: 26px; display: flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.hm-fval > b { min-width: 0; font-weight: 600; }
+.hm-fval > i { margin-left: auto; padding-left: 6px; font-style: normal; color: var(--muted); }
+.hm-fval:hover:not(:disabled) > b, .hm-fval:hover:not(:disabled) > i { color: var(--gold-hi); }
+.hm-fval:disabled { cursor: default; }
+.hm-fval > b.is-skipped { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+.hm-field.is-quest + .hm-field.is-here { border-left: 0; padding-left: 4px; }
+.hm-ap { flex: none; padding: 1px 6px; border-radius: 8px; background: rgb(var(--k-au) / .14); color: var(--gold-hi); font-size: 10.5px; font-style: normal; font-weight: 700; }
+
+/* ---- the stage ---- */
+.hm-lineup { flex: 1; min-height: 0; padding: 10px 14px 14px; }
+.hm-lineup > header { gap: 10px; }
+.hm-views > button { font-weight: 600; white-space: nowrap; }
+.hm-cost { border: 0; font: inherit; font-size: 11px; cursor: pointer; }
+.hm-cost:hover { filter: brightness(1.15); }
+.hm-grands { font-size: 11px; background: rgb(var(--k-au) / .14); color: var(--gold-hi); }
+.hm-grands.bad { background: color-mix(in srgb, var(--error) 18%, transparent); color: var(--error); }
+.hm-support { min-width: 0; height: 24px; padding: 0 8px; display: inline-flex; align-items: center; gap: 6px; border: 0; border-radius: 12px; background: var(--k-fill); color: var(--fg); font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; overflow: hidden; }
+.hm-support:hover:not(:disabled) { background: var(--k-fill-2); }
+.hm-support > span { color: var(--muted); }
+.hm-support > b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
+.hm-support > em { font-style: normal; color: var(--muted); }
+.hm-support > img { flex: none; width: 18px; height: 18px; border-radius: 4px; object-fit: cover; }
+.hm-none { flex: 1; display: grid; place-content: center; justify-items: center; gap: 10px; margin: 0; color: var(--muted); text-align: center; }
+
+/* the row: front | back, then 御主 */
+.hm-row { flex: 1; min-height: 0; display: flex; gap: 14px; }
+.hm-squad { flex: 1; min-width: 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.hm-group { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.hm-group > small { flex: none; padding-left: 2px; color: var(--weak); font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.hm-group > div { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.hm-group + .hm-group { position: relative; }
+.hm-group + .hm-group::before { content: ""; position: absolute; left: -9px; top: 18px; bottom: 0; border-left: .5px dashed rgb(var(--k-lit) / .2); }
+
+/* a place: the card (art, number or SUPPORT, CEs over its foot), then the text under it */
+.hm-place { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 7px; border-radius: 10px; transition: box-shadow .15s, background-color .15s; }
+.hm-place.is-dragover { box-shadow: 0 0 0 2px var(--gold); background: rgb(var(--k-au) / .08); }
+.hm-place.is-empty { align-items: center; justify-content: center; overflow: hidden; padding: 8px; border: 1px dashed rgb(var(--k-lit) / .22); background: none; color: var(--muted); font: inherit; font-size: 12px; line-height: 1.5; text-align: center; cursor: pointer; }
+/* the old program's empty place: the game's card back, greyed, blurred and faint */
+.hm-back { position: absolute; inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px); object-fit: cover; filter: grayscale(1) blur(.75px); opacity: .16; pointer-events: none; transition: opacity .15s; }
+[data-theme="light"] .hm-back { filter: grayscale(1) invert(1) blur(.75px); opacity: .1; }
+.hm-place.is-empty > span { position: relative; }
+.hm-place.is-empty:hover:not(:disabled) .hm-back { opacity: .24; }
+.hm-place.is-empty:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-hi); }
+.hm-place.is-empty:disabled { cursor: default; opacity: .5; }
+
+.hm-frame { position: relative; flex: 1; min-height: 0; border-radius: 9px; overflow: hidden; background: #15161C; isolation: isolate; box-shadow: 0 3px 10px rgb(0 0 0 / .28); }
+.hm-frame::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 .5px rgb(255 255 255 / .18); pointer-events: none; z-index: 3; }
+.hm-card.is-assist .hm-frame::after { box-shadow: inset 0 0 0 2px var(--gold); }
+.hm-pic { position: absolute; inset: 0; cursor: pointer; }
+.hm-pic > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; display: block; transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.hm-frame:hover > .hm-pic > img { transform: scale(1.04); }
+.hm-initial { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; font-weight: 700; color: rgb(255 255 255 / .78); }
+.hm-tag { position: absolute; z-index: 2; left: 5px; top: 5px; height: 18px; min-width: 18px; padding: 0 6px; display: inline-flex; align-items: center; justify-content: center; border-radius: 9px; background: rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #F5F3EC; font-size: 11px; font-weight: 700; }
+.hm-tag > b { font-size: 9px; letter-spacing: .12em; }
+/* the starting ascension, on the CEs' top-left over the first slot: the tag's glass pill with a caret; its menu is the app's (.menu.asc-menu) */
+.hm-strips-head { display: flex; justify-content: flex-start; margin-bottom: 1px; pointer-events: none; }
+.hm-strips-head > * { pointer-events: auto; }
+.hm-asc { display: inline-flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px; border: 0; border-radius: 9px;
+  background: rgb(0 0 0 / .5); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); color: #F5F3EC; font: inherit; font-size: 10.5px; font-weight: 700; line-height: 1;
+  white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s; }
+.hm-asc::after { content: ''; width: 4px; height: 4px; margin-top: -2px; border: solid currentColor; border-width: 0 1.3px 1.3px 0; transform: rotate(45deg); opacity: .75; }
+.hm-asc:hover:not(:disabled), .hm-asc[aria-expanded="true"] { background: rgb(0 0 0 / .72); color: var(--gold-hi); }
+.hm-asc:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.hm-asc.is-locked { color: rgb(245 243 236 / .6); box-shadow: inset 0 0 0 .5px rgb(245 243 236 / .45); background: rgb(0 0 0 / .35); }
+.hm-asc.is-locked::after { display: none; }
+.hm-asc:disabled { cursor: default; opacity: .7; }
+.hm-gclass { position: absolute; z-index: 2; left: 3px; top: 26px; width: 34px; height: 34px; object-fit: contain; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .6)); pointer-events: none; }
+.hm-card.is-assist .hm-tag { background: var(--gold); color: #1C1C1C; }
+[data-theme="light"] .hm-card.is-assist .hm-tag { color: #FFFBEF; }
+.hm-more { position: absolute; z-index: 2; right: 5px; top: 5px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: rgb(0 0 0 / .45); color: #F5F3EC; font-size: 14px; line-height: 1; cursor: pointer; opacity: 0; transition: opacity .15s; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hm-card:hover > .hm-more, .hm-more:focus-visible, .hm-more[aria-expanded="true"] { opacity: 1; }
+.hm-more:hover, .hm-more[aria-expanded="true"] { background: rgb(0 0 0 / .7); color: var(--gold-hi); }
+
+/* the CEs: the game's 237×68 banners stacked over the art's foot, a fade under them */
+.hm-strips { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; padding: 22px 5px 5px; display: flex; flex-direction: column; align-items: stretch; gap: 3px;
+  background: linear-gradient(180deg, transparent, rgb(8 9 14 / .55)); pointer-events: none; }
+.hm-strips > * { pointer-events: auto; }
+.hm-strip { position: relative; display: block; width: 100%; aspect-ratio: 237 / 68; padding: 0; border: 1px solid rgb(255 255 255 / .6); border-radius: 4px; overflow: hidden;
+  background: #22242C; box-shadow: 0 2px 8px rgb(0 0 0 / .55); cursor: pointer; line-height: 0; transition: border-color .12s, transform .12s; }
+.hm-strip > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-strip:hover:not(:disabled) { border-color: var(--gold-hi); transform: scale(1.04); }
+.hm-strip:disabled { cursor: default; }
+.hm-strip.is-empty { display: grid; place-items: center; border-style: dashed; border-color: rgb(255 255 255 / .55); background: rgb(0 0 0 / .45); box-shadow: none;
+  color: #F5F3EC; font: inherit; font-size: 10px; font-weight: 700; line-height: 1; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hm-strip.is-empty:hover:not(:disabled) { color: var(--gold-hi); }
+.hm-strip.is-empty:disabled { opacity: .55; }
+.hm-strip.is-bad { border: 2px solid var(--error); }
+.hm-strip.is-bad::after { content: "!"; position: absolute; right: 3px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; display: grid; place-items: center;
+  border-radius: 50%; background: var(--error); color: #FFF; font-size: 10px; font-weight: 800; line-height: 1; }
+.hm-strip > em { position: absolute; left: 0; top: 0; padding: 1px 4px 1px 3px; border-radius: 0 0 4px 0; background: rgb(0 0 0 / .72); color: #F5F3EC;
+  font-size: 9px; font-style: normal; font-weight: 700; line-height: 1.3; }
+.hm-strip-alt { position: absolute; right: 2px; bottom: 2px; padding: 0 5px; border-radius: 7px; background: rgb(0 0 0 / .72); color: #F5F3EC; font-size: 9.5px; font-weight: 700; line-height: 1.5; }
+
+/* the text under the card, quiet */
+.hm-info { flex: none; min-width: 0; min-height: 84px; display: flex; flex-direction: column; gap: 2px; padding: 0 2px; }
+.hm-name { max-width: 100%; padding: 0; border: 0; background: none; color: var(--fg); font: inherit; font-size: 13px; font-weight: 700; line-height: 1.3; text-align: left; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-name:hover:not(:disabled) { color: var(--gold-hi); }
+.hm-cls { display: flex; align-items: baseline; gap: 5px; font-size: 9.5px; font-weight: 700; letter-spacing: .05em; white-space: nowrap; overflow: hidden; color: var(--muted); }
+.hm-cls > i { font-style: normal; letter-spacing: 0; color: var(--gold); }
+.hm-grand { padding: 0 5px; border-radius: 6px; background: rgb(var(--k-au) / .16); color: var(--gold-hi); font-size: 9px; letter-spacing: .08em; }
+.hm-kv { color: var(--muted); font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.hm-kv b { color: var(--fg); font-weight: 700; }
+.hm-kv i { margin: 0 3px; font-style: normal; opacity: .6; }
+.hm-levels { max-width: 100%; display: flex; align-items: baseline; font-size: 11px; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; font-variant-numeric: tabular-nums; }
+.hm-levels > em { margin-right: 4px; font-style: normal; font-size: 10.5px; letter-spacing: 0; color: var(--muted); }
+.hm-levels > i { margin: 0 .5px; font-style: normal; color: var(--weak); }
+.hm-levels > i.is-times { margin-left: 3px; color: var(--muted); }
+.hm-levels > b { font-weight: 700; color: var(--fg); }
+.hm-levels > b.is-off { font-weight: 400; color: var(--weak); }
+.hm-levels > b.is-max { color: var(--gold-hi); }
+
+/* 御主 at the row's end */
+.hm-mpanel { flex: none; width: 138px; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 0 14px; border-left: .5px solid var(--k-sep); }
+.hm-mtitle { align-self: stretch; color: var(--weak); font-size: 10px; font-weight: 700; letter-spacing: .2em; }
+.hm-mface { flex: none; width: 76px; height: 76px; padding: 0; border: 0; border-radius: 50%; background: var(--k-fill); overflow: hidden; cursor: pointer; display: grid; place-items: center; color: var(--gold); box-shadow: 0 0 0 1px rgb(var(--k-au) / .35); }
+.hm-mface > img { width: 100%; height: 100%; object-fit: contain; }
+.hm-mface > i { font-style: normal; font-size: 22px; }
+.hm-mface:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--gold); }
+.hm-mcode.k-field { align-self: stretch; max-width: none; height: 26px; font-size: 11.5px; text-align: center; text-overflow: ellipsis; }
+.hm-mskills { display: flex; gap: 6px; }
+.hm-mskills > img { width: 28px; height: 28px; border-radius: 7px; }
+.hm-mpanel > small { font-size: 11px; text-align: center; }
+.hm-apmini { align-self: stretch; margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; border-top: .5px solid var(--k-sep); font-size: 12px; }
+.hm-apmini > div { display: flex; align-items: center; gap: 6px; }
+.hm-apmini > div > span { width: 22px; color: var(--muted); font-size: 11px; }
+.hm-apmini > div > b em { font-style: normal; font-weight: 400; color: var(--muted); }
+.hm-apmini > div > .hm-read { margin-left: auto; }
+.hm-apmini > small { color: var(--muted); font-size: 10.5px; }
+.hm-read { font-size: 14px; }
+
+/* The task log fills the same space as the party. Only its entries scroll. */
+.hm-log { flex: 1; min-height: 0; display: flex; flex-direction: column; border-radius: 10px; background: var(--k-well); overflow: hidden; }
+.hm-log-head { display: flex; align-items: center; flex: none; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--k-sep); font-size: 13px; }
+.hm-log-head > strong { min-width: 0; margin-right: auto; }
+.hm-log-head > span { flex: none; color: var(--gold-hi); font-weight: 600; }
+.hm-log-head > progress { width: clamp(60px, 18%, 190px); height: 6px; border: none; border-radius: 6px; overflow: hidden; background: var(--k-fill); accent-color: var(--gold-hi); }
+.hm-log-head > progress::-webkit-progress-bar { background: var(--k-fill); }
+.hm-log-head > progress::-webkit-progress-value { background: var(--gold-hi); border-radius: 6px; }
+.hm-entries { flex: 1; min-height: 0; margin: 0; padding: 6px 8px; overflow: hidden auto; list-style: none; scrollbar-width: thin; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.hm-entries > li { display: grid; grid-template-columns: 8ch 1fr; gap: 22px; align-items: baseline; padding: 7px 10px; border-radius: 7px; }
+.hm-entries > li:first-child { background: rgb(var(--k-au) / .09); color: var(--fg); font-weight: 600; }
+.hm-entries time { position: relative; font-variant-numeric: tabular-nums; font-size: 12px; white-space: nowrap; }
+.hm-entries time::after { content: ""; position: absolute; right: -14px; top: calc(50% - 3px); width: 6px; height: 6px; border-radius: 50%; background: var(--weak); }
+.hm-entries > li:first-child time::after { background: var(--gold-hi); box-shadow: 0 0 0 3px rgb(var(--k-au) / .14); }
+.hm-entries > li > span { min-width: 0; overflow-wrap: anywhere; }
+
+/* ---- the dock ---- */
+.hm-dock { flex: none; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px 22px; padding: 10px 12px 10px 18px; }
+/* the status and 出击 together at the end, the status over the button (it ellipsizes, its whole text in its
+   tip), so the group asks only the button's width of the row: one row at the window's 1200 (with the status
+   beside it the group asked 380 and wrapped, the button alone on a second row); narrower still, it wraps */
+.hm-dend { flex: 1 0 auto; min-width: 0; align-self: stretch; display: flex; justify-content: flex-end; align-items: flex-start; gap: 14px; }
+/* 满羁绊 at the buttons' left, its label on 次数's line (both at the bar's top) */
+.hm-dend > .hm-bond { align-self: flex-start; }
+.hm-dmain { min-width: 0; align-self: center; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+/* the buttons (加入队列, 出击) set the group's width, never the status: it takes what is there and ellipsizes, so
+   the buttons don't spill over the switches beside them */
+.hm-dmain > .hm-dside { width: 0; min-width: 100%; }
+.hm-dfield { flex: none; display: flex; flex-direction: column; gap: 3px; }
+/* the labelled fields share their label line (次数 grows a "needs … AP" line under it); the switches and
+   the status + 出击 stay centred on the bar */
+.hm-dock:not(.is-running) > .hm-dfield { align-self: flex-start; }
+/* 次数 as wide for "5" as for "AP用完": the fields after it don't shift when the count is set or cleared */
+.hm-dock:not(.is-running) > .hm-dfield:first-child { min-width: 128px; }
+.hm-dfield > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+/* the run's settings on the bar: 满羁绊 (opens its dialog), 完成后关电脑 */
+.hm-dval { max-width: 150px; height: 30px; display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--gold-hi); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-dval.is-none { color: var(--muted); font-weight: 500; }
+.hm-dval > i { font-style: normal; color: var(--muted); }
+.hm-dval:hover:not(:disabled), .hm-dval:hover:not(:disabled) > i { color: var(--gold-hi); }
+.hm-dval:disabled { cursor: default; opacity: .6; }
+/* 满羁绊's two lines, 梦火 then end / go on, each as tall as an AP icon row (26px, 4px apart) so they line up */
+.hm-bond-val { max-width: 180px; height: 56px; display: grid; grid-template-columns: auto auto; grid-template-rows: 26px 26px; row-gap: 4px; column-gap: 6px; justify-content: start; align-items: center; text-align: left; }
+.hm-bond-val > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.hm-bond-val > span.is-none { color: var(--muted); font-weight: 500; }
+.hm-bond-val > i { grid-area: 1 / 2 / 3 / 3; }
+.hm-times-box { display: flex; align-items: center; gap: 4px; height: 30px; }
+.hm-times { width: 44px; height: 30px; padding: 0; border: 0; outline: none; background: none; color: var(--gold-hi); font: inherit; font-size: 22px; font-weight: 700; appearance: textfield; -moz-appearance: textfield; }
+.hm-times::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.hm-times.is-ap { width: 64px; }
+.hm-times::placeholder { color: var(--gold-hi); opacity: 1; font-size: 15px; font-weight: 700; }
+.hm-times:focus { box-shadow: 0 1px 0 var(--gold); }
+/* 共需 n AP, a line under 次数 */
+.hm-need-line { color: var(--muted); font-size: 11px; white-space: nowrap; line-height: 1.2; }
+.hm-need-line > b { color: var(--fg); font-weight: 600; }
+/* the run's switches (清空剩余 AP, 茶壶, 风暴罐, 完成后关机): a 2×2 block of pills, lit when on */
+.hm-pills { flex: none; display: grid; grid-template-columns: repeat(2, auto); gap: 6px; }
+/* beside the AP icons, in the same row: their two rows of 26px, 4px apart, so each pill row lines up with an icon row */
+.hm-times-row > .hm-pills { grid-template-rows: 26px 26px; row-gap: 4px; margin-left: 8px; }
+.hm-pill { height: 26px; display: inline-flex; align-items: center; gap: 6px; padding: 0 10px; border: 0; border-radius: 13px;
+  background: none; box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .18); color: var(--muted); font: inherit; font-size: 12px;
+  white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+.hm-pill > i { width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px currentColor; }
+.hm-pill:hover:not(:disabled) { color: var(--fg); box-shadow: inset 0 0 0 .5px rgb(var(--k-au) / .5); }
+.hm-pill.is-on { background: rgb(var(--k-au) / .18); box-shadow: none; color: var(--gold-hi); font-weight: 600; }
+.hm-pill.is-on > i { background: currentColor; box-shadow: none; }
+.hm-pill.is-danger { background: color-mix(in srgb, var(--error) 16%, transparent); color: var(--error); }
+.hm-pill:disabled { cursor: default; opacity: .45; }
+.hm-pill:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 1px; }
+/* the AP refills, right after the run count (no label of their own): two rows, 2 + 3, left-aligned:
+   圣晶石 and the gold apple, then the other three */
+.hm-times-row { display: flex; align-items: center; gap: 10px; }
+.hm-apples { display: grid; grid-template-columns: repeat(3, 26px); grid-template-rows: 26px 26px; gap: 4px; }
+/* every icon placed (auto placement would fill the top row's third cell first: 3 + 2) */
+.hm-apples > button:nth-child(1) { grid-area: 1 / 1; }
+.hm-apples > button:nth-child(2) { grid-area: 1 / 2; }
+.hm-apples > button:nth-child(3) { grid-area: 2 / 1; }
+.hm-apples > button:nth-child(4) { grid-area: 2 / 2; }
+.hm-apples > button:nth-child(5) { grid-area: 2 / 3; }
+.hm-apples > button { position: relative; width: 26px; height: 26px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 8px; background: none; box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .14); cursor: pointer; opacity: .4; transition: opacity .15s, box-shadow .15s; }
+.hm-apples > button.is-on { opacity: 1; background: var(--k-ctl); box-shadow: var(--k-rim); }
+.hm-apples > button:hover:not(:disabled) { opacity: 1; box-shadow: inset 0 0 0 .5px rgb(var(--k-au) / .5); }
+.hm-apples img { width: 18px; height: 18px; object-fit: contain; }
+.hm-apples i { width: 12px; height: 12px; border-radius: 50%; background: var(--fruit); }
+.hm-apples b { position: absolute; right: -4px; top: -4px; width: 14px; height: 14px; display: grid; place-items: center; border-radius: 50%; background: var(--gold); color: #1C1C1C; font-size: 9px; }
+.hm-dside { min-width: 0; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.k-btn.hm-go { flex: none; width: auto; min-width: 160px; height: 46px; padding: 0 22px; font-size: 15px; border-radius: 10px; }
+.hm-status { min-width: 0; max-width: 100%; color: var(--muted); font-size: 11px; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-status:empty { display: none; }
+.hm-status.is-error { color: var(--error); }
+.hm-status .k-link { margin-left: 6px; font-size: 11px; }
+.hm-status > .effect-sprite { height: 18px; margin-right: 6px; vertical-align: -4px; }
+.hm-dock.is-running .hm-status { font-size: 13px; color: var(--fg); }
+.hm-progress { width: 200px; }
+.hm-progress > b { font-size: 22px; color: var(--gold-hi); line-height: 1.1; }
+.hm-progress > b em { font-style: normal; font-size: 13px; font-weight: 400; color: var(--muted); }
+.k-btn.hm-stop { flex: none; width: auto; min-width: 160px; height: 46px; padding: 0 22px; border-radius: 10px; color: var(--error); font-weight: 600; background: color-mix(in srgb, var(--error) 16%, transparent); }
+.hm-stop.is-stopping { opacity: .6; }
+/* 加入队列 and 队列 beside 出击; the queue's list opens above its button (run.js QueueButton), the dock keeping its one row */
+.hm-goes { display: flex; align-items: center; gap: 8px; }
+.k-btn.hm-enqueue, .k-btn.hm-queue-btn { flex: none; width: auto; height: 46px; padding: 0 14px; border-radius: 10px; font-size: 13px; white-space: nowrap; }
+.k-btn.hm-queue-btn > i { font-style: normal; color: var(--muted); margin-left: 2px; }
+.k-btn.hm-queue-btn.is-warn { box-shadow: inset 0 0 0 1px var(--warning); color: var(--warning); }
+.pop-box.is-up > .pop-panel { top: auto; bottom: calc(100% + 6px); }
+.hm-queue { width: 300px; display: flex; flex-direction: column; gap: 8px; font-size: 12px; }
+.hm-queue > .hint { margin: 0; }
+.hm-queue > ol { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; max-height: 50vh; overflow: auto; }
+.hm-queue li { display: flex; align-items: center; gap: 4px; border-radius: 8px; box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .18); }
+.hm-queue li[draggable="true"] { cursor: grab; }
+.hm-queue li.is-over { box-shadow: inset 0 2px 0 var(--gold); }
+.hm-queue li.is-current { background: rgb(var(--k-au) / .1); }
+.hm-queue li.is-on { background: rgb(var(--k-au) / .18); font-weight: 600; }
+.hm-queue li.is-done { opacity: .5; }
+.hm-queue li.is-warn { box-shadow: inset 0 0 0 .5px var(--warning); color: var(--warning); }
+.hm-queue li.is-missing { box-shadow: inset 0 0 0 .5px var(--error); color: var(--error); text-decoration: line-through; }
+.hm-queue-pick { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hm-queue-pick:disabled { cursor: inherit; }
+.hm-queue-pick > b { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 50%; background: rgb(var(--k-lit) / .1); color: var(--muted); font-size: 10px; }
+.hm-queue li.is-on .hm-queue-pick > b { background: var(--gold); color: #1C1C1C; }
+.hm-queue-pick > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-queue-pick > small { flex: none; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+.hm-queue-x { width: 24px; height: 24px; flex: none; margin-right: 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+.hm-queue-x:hover { background: rgb(var(--k-lit) / .12); color: var(--fg); }
+.hm-queue > .k-link { align-self: flex-end; }
+
+/* 队列 modes. The popup opens above the dock and keeps long team lists scrollable. */
+.hm-queue-box > .pop-panel { max-height: calc(100vh - 212px); }
+.hm-queue .hm-queue-mode > button { flex: 1; height: 27px; font-weight: 600; }
+.hm-queue.is-rotation { width: min(350px, calc(100vw - 278px)); }
+.hm-queue.is-rotation > ol { max-height: min(35vh, 266px); }
+.hm-queue.is-rotation .hm-queue-pick { height: 46px; }
+.hm-queue-support { display: block; margin-top: 2px; color: var(--gold-hi); font-size: 11px; overflow: hidden; text-overflow: ellipsis; }
+.hm-rotation-budget, .hm-queue-note { color: var(--gold-hi); }
+.hm-rotation-refill { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.hm-rotation-refill input { flex: none; margin: 0; }
+.hm-rotation-live { flex: 1 1 222px; min-width: 0; display: grid; gap: 2px; font-size: 12px; }
+.hm-live-title { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.hm-live-title > b { color: var(--gold-hi); font-weight: 600; }
+.hm-live-pool { display: grid; gap: 6px; width: min(280px,37vw); max-height: 39vh; overflow: auto; }
+.hm-live-pool > div { display: grid; grid-template-columns: 1fr auto; gap: 5px; padding: 6px 8px; border-radius: 6px; }
+.hm-live-pool > .active { background: rgb(var(--k-au) / .14); color: var(--gold-hi); }
+.hm-live-pool small { grid-column: 1/-1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+.hm-rotation-live > :is(span, strong) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-rotation-live > strong { color: var(--muted); font-weight: 400; }
+.hm-sweep-progress { overflow-wrap: anywhere; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.hm-sweep-progress .is-warn { color: var(--warning); }
+.hm .k-btn.hm-match { padding: 0 9px; gap: 8px; font-size: 12px; }
+.hm-match > b { color: var(--gold-hi); }
+.hm-match > span { border-left: 1px solid var(--k-sep); padding-left: 8px; }
+.hm-book { display: grid; gap: 10px; font-size: 13px; }
+.hm-book .hint { margin: 0; font-size: 12px; }
+.hm-saved,.hm-choice,.hm-scan-choice,.hm-allow-edit { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.hm-saved > :is(select,input) { flex: 1; min-width: 0; width: 0; border: 1px solid var(--k-sep); border-radius: 7px;
+  background: var(--k-ctl); color: var(--fg); font: inherit; height: 30px; padding-inline: 9px; }
+.hm-saved option { background: var(--solid); color: var(--fg); }
+.hm-saved > b { font-weight: 600; overflow-wrap: anywhere; }
+.hm-rotation-teamlist { max-height: min(31vh, 276px); overflow: auto; display: flex; flex-direction: column; gap: 5px; }
+.hm-choice { border-radius: 8px; padding: 7px 9px; background: var(--k-ctl); }
+.hm-choice.picked { background: rgb(var(--k-au) / .09); box-shadow: inset 0 0 0 1px rgb(var(--k-au) / .25); }
+.hm-choice > label { flex: 1; min-width: 0; display: grid; gap: 2px 9px; grid-template-columns: auto minmax(0,1fr); }
+.hm-choice > label > :is(b,small) { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; }
+.hm-choice > label > input { grid-row: 1/3; margin: 0; align-self: center; }
+.hm-choice.picked > label > b { color: var(--gold-hi); }
+.hm-choice small, .hm-scan-choice small { font-size: 12px; color: var(--muted); }
+.hm-choice .is-warn, .hm-allow-edit { color: var(--warning); }
+.hm-allow-edit { padding: 9px 12px; background: rgb(var(--k-au) / .08); border-radius: 8px; font-size: 13px; }
+.hm-scan-choice { flex-wrap: wrap; }
+.hm-scan-choice .k-seg > button { padding: 4px 10px; font-size: 12px; }
+@media (max-width: 1080px) {
+  .hm .k-btn.hm-match { padding-inline: 6px; gap: 5px; }
+  .hm .k-bar > .k-btn.plain { padding-inline: 3px; font-size: 12px; }
+  .hm .k-bar > .hm-match > span { padding-left: 5px; }
+}
+@media (max-width: 960px) {
+  .hm-dock:has(.hm-rotation-live) .hm-progress { width: 110px; }
+  .hm-dock:has(.hm-rotation-live) .hm-stop { margin-left: auto; min-width: 108px; }
+  .hm-goes:has(.hm-queue-box) .k-btn { padding-inline: 9px; min-width: 0; font-size: 12px; }
+}
+
+/* 出击设置 */
+/* a CE strip's ✕ (run.js CeStrips): takes it off the card; seen when the strip is pointed at.
+   It sits on the servant's art, so a dark disc in either theme, as the strip's own label */
+.hm-strip-box { position: relative; display: block; width: 100%; }
+.hm-strip-x { position: absolute; z-index: 1; top: -7px; right: -3px; width: 18px; height: 18px; padding: 0; border: 1px solid rgb(255 255 255 / .6); border-radius: 50%;
+  background: rgb(0 0 0 / .72); color: #F5F3EC; font-size: 10px; line-height: 16px; cursor: pointer; opacity: 0; transition: opacity .15s, background .15s; }
+.hm-strip-box:hover .hm-strip-x, .hm-strip-x:focus-visible { opacity: 1; }
+.hm-strip-x:hover { background: var(--error); border-color: var(--error); }
+
+/* 满羁绊's 替换候补 (run.js BondDialog): the servants put in a capped passenger's place, in order */
+.bond-rider { font-size: 10px; padding: 1px 6px; vertical-align: 1px; }
+.bond-swap { margin-top: 12px; padding-top: 10px; border-top: .5px solid rgb(var(--k-lit) / .12); }
+.bond-swap > h4 { margin: 0 0 4px; font-size: 13px; }
+.bond-last { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.bond-last > h4, .bond-last > .hint { flex-basis: 100%; }
+.bond-last > .hint { margin: 0; }
+.bond-who { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bond-flow { font-size: 12px; color: var(--gold); }
+.bond-flow.is-off { color: var(--muted); }
+.bond-lanterns.is-hidden { visibility: hidden; }
+.bond-bench { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+/* 自动从已有从者中选: who'd go in each place now (run.js SwapPreview) */
+.bond-preview { margin: 6px 0 10px; }
+/* each place over its candidates: the place (portrait, number, name) a line of its own, the candidates in a
+   tinted panel under it, indented to the name, so the two don't read as one row of chips */
+.bond-preview-row { margin: 10px 0 14px; }
+.bond-preview-place { display: block; font-size: 12px; color: var(--fg); }
+.bond-preview-row > .bond-bench { margin: 6px 0 0 27px; padding: 8px 10px; border-radius: 10px;
+  background: rgb(var(--k-lit) / .045); box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .1); }
+/* 不选的从者: no portrait in its label, so no indent */
+.bond-preview-row.is-skipped > .bond-bench { margin-left: 0; }
+.bond-preview-who { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; }
+.bond-preview-who > img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+/* dragged into another order (run.js DragChips): a gold edge where it will land */
+.bond-bench-item.is-drag { cursor: grab; }
+.bond-bench-item.is-dragging { opacity: .4; }
+.bond-bench-item.is-over { box-shadow: inset 2px 0 0 var(--gold), inset 0 0 0 .5px rgb(var(--k-lit) / .2); }
+.bond-bench-item.is-over-after { box-shadow: inset -2px 0 0 var(--gold), inset 0 0 0 .5px rgb(var(--k-lit) / .2); }
+.bond-bench-item.is-out { opacity: .6; }
+.bond-bench-item > small { font-size: 10px; padding-right: 4px; }
+.bond-bench-item { height: 30px; display: inline-flex; align-items: center; gap: 5px; padding: 0 4px 0 6px; border-radius: 15px;
+  box-shadow: inset 0 0 0 .5px rgb(var(--k-lit) / .2); font-size: 12px; white-space: nowrap; }
+.bond-bench-item > b { color: var(--muted); font-size: 10px; }
+.bond-bench-item > img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; }
+.bond-bench-item > button { width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer; font-size: 11px; }
+.bond-bench-item > button:hover:not(:disabled) { background: rgb(var(--k-lit) / .12); color: var(--fg); }
+.bond-bench-item > button:disabled { opacity: .3; cursor: default; }

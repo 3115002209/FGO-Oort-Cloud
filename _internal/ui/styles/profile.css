@@ -1,0 +1,194 @@
+/* 用户数据 (pages/profile.js): seven views under tabs in the bar.  The lists
+   (items, servants, CEs, command codes) fill the page in one card whose
+   picture grid scrolls under its filters; the others scroll the body. */
+/* the bar: one row, or with .is-two (measured, profile.js) the tabs under the rest */
+.pf-bar > small { flex: none; max-width: 200px; }
+.pf-account { max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+.pf-bar.is-two { flex-wrap: wrap; row-gap: 10px; padding-top: 13px; padding-bottom: 12px; }
+.pf-bar.is-two > .pf-tabs { order: 1; }
+.pf-tabs { flex: none; display: flex; padding: 2px; border-radius: 8px; background: rgb(var(--k-lit) / .08); }
+.pf-tabs > button { height: 24px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: var(--fg); font: inherit; font-size: 12px; white-space: nowrap; cursor: pointer; }
+.pf-tabs > button:hover:not(.is-on) { background: rgb(var(--k-lit) / .06); }
+.pf-tabs > button.is-on { background: rgb(255 255 255 / .16); box-shadow: 0 1px 2px rgb(0 0 0 / .2); font-weight: 600; }
+[data-theme="light"] .pf-tabs > button.is-on { background: #FFF; box-shadow: 0 0 0 .5px rgb(0 0 0 / .08), 0 1px 2px rgb(0 0 0 / .12); }
+.pf-tabs > button:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 1px; }
+
+.pf-body { gap: 14px; }
+.pf-none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; margin: 0; color: var(--muted); text-align: center; }
+.pf-none > p { max-width: 460px; margin: 0; line-height: 1.6; }
+.pf-banner { flex: none; margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning); font-size: 12px; }
+.pf-warn { margin: 0; color: var(--warning); font-size: 12px; line-height: 1.5; }
+.pf-source { flex: none; margin: -4px 0 0; overflow-wrap: anywhere; }
+.pf-empty { margin: 0; }
+.pf-pic { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pf-nopic { display: flex; align-items: center; justify-content: center; padding: 3px; overflow: hidden; color: var(--muted); font-size: 10px; line-height: 1.2; text-align: center; background: var(--k-fill); }
+
+/* a main column and a 280px one; .is-even: two halves, .is-one: one column */
+.pf-split { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 14px; align-items: start; }
+.pf-split.is-even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-split.is-one { grid-template-columns: minmax(0, 560px); }
+.pf-col { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+
+/* a row inside a card: label … control */
+.pf-line { min-height: 34px; display: flex; align-items: center; gap: 8px; white-space: normal; }
+.pf-line + .pf-line { border-top: .5px solid var(--k-sep); }
+.pf-line > span:first-child { color: var(--fg); }
+.pf-result { margin: 8px 0; padding: 8px 10px; border-radius: 10px; background: var(--k-fill); font-size: 13px; line-height: 1.6; }
+
+/* ---- 概览 ---- */
+.pf-hero { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; }
+.pf-crest { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 12px; background: rgb(var(--k-au) / .18); color: var(--gold-hi); font-size: 24px; font-weight: 700; }
+.pf-who { flex: 1; min-width: 140px; display: flex; flex-direction: column; gap: 4px; }
+.pf-name { font-size: 20px; font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+.pf-ids { display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 12px; font-variant-numeric: tabular-nums; user-select: text; }
+.pf-ids em { margin-right: 6px; color: var(--muted); font-style: normal; }
+.pf-meta { display: flex; flex-wrap: wrap; gap: 6px; }
+.pf-meta > .k-pill { font-weight: 400; }
+
+.pf-currency { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+.pf-currency.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
+.pf-cur { min-width: 0; display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--k-fill); }
+.pf-cur-icon { flex: none; width: 34px; height: 34px; object-fit: contain; }
+.pf-cur-icon.pf-nopic { display: none; }
+.pf-cur-text { display: flex; flex-direction: column; min-width: 0; }
+.pf-cur-text > span { color: var(--muted); font-size: 11px; }
+.pf-cur-text > b { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.pf-cur-text > b > small { margin-left: 4px; color: var(--muted); font-size: 12px; font-weight: 400; }
+.pf-cur-text > small { color: var(--weak); font-size: 10px; }
+
+.pf-meters { display: flex; flex-direction: column; gap: 12px; padding-bottom: 4px; }
+.pf-meter { display: flex; flex-direction: column; gap: 5px; }
+.pf-meter-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12px; color: var(--muted); }
+.pf-meter-head > b { color: var(--fg); font-size: 14px; }
+.pf-meter-head small { color: var(--weak); font-size: 11px; font-weight: 400; }
+
+/* ---- the lists: one card filling the page, the grid scrolling ---- */
+.pf-fill { flex: 1; min-height: 0; gap: 8px; }
+.pf-fill > header { flex-wrap: wrap; margin-bottom: 0; }
+.pf-fill > header > small { color: var(--muted); font-size: 11px; }
+.pf-fill .k-sw > small { color: var(--muted); font-size: 12px; }
+.pf-scroll { flex: 1; min-height: 0; overflow: hidden auto; scrollbar-width: thin; margin-right: -6px; padding-right: 6px; }
+.pf-search { width: 180px; }
+.pf-sort { width: 120px; }
+.pf-group { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 8px; font-size: 12px; font-weight: 700; }
+.pf-group:first-child { margin-top: 2px; }
+.pf-group > small { color: var(--muted); font-size: 11px; font-weight: 400; }
+.pf-group.is-page { margin: 4px 0 -4px; font-size: 13px; }
+
+/* filter chips: a pill a step off the glass, the chosen one lighter */
+.pf-chips { flex: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.pf-chips > button { height: 24px; padding: 0 10px; border: 0; border-radius: 12px; background: var(--k-fill); color: var(--fg); font: inherit; font-size: 12px; cursor: pointer; }
+.pf-chips > button:hover:not(.is-on) { background: var(--k-fill-2); }
+.pf-chips > button.is-on { background: rgb(255 255 255 / .2); font-weight: 600; }
+[data-theme="light"] .pf-chips > button.is-on { background: #FFF; box-shadow: 0 0 0 .5px rgb(0 0 0 / .1), 0 1px 2px rgb(0 0 0 / .12); }
+
+.pf-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(54px, 1fr)); gap: 6px; }
+.pf-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--k-fill); }
+/* the game's own item backgrounds */
+.pf-item.bg-bronze { background: linear-gradient(160deg, #8a5a3c, #3c2618); }
+.pf-item.bg-silver { background: linear-gradient(160deg, #a9b3c2, #3f4756); }
+.pf-item.bg-gold { background: linear-gradient(160deg, #e3c26e, #6b4c14); }
+.pf-item .pf-pic { object-fit: contain; padding: 3px 3px 12px; }
+.pf-item > b { position: absolute; left: 0; right: 0; bottom: 0; padding: 1px 4px; background: rgb(0 0 0 / .55); color: #FFF; font-size: 10.5px; font-weight: 600; text-align: right; }
+.pf-item.is-zero { opacity: .35; }
+
+.pf-grid { display: grid; gap: 6px; align-content: start; }
+.pf-svts { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); }
+.pf-ces { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)); }
+.pf-ccs { grid-template-columns: repeat(auto-fill, minmax(60px, 1fr)); }
+.pf-card { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: var(--k-fill); }
+.pf-card.is-mlb, .pf-card.is-grand { box-shadow: inset 0 0 0 1.5px var(--k-accent); }
+/* small dark badges at the corners (DESIGN.md §8) */
+.pf-card :is(.pf-np, .pf-bond, .pf-mlb, .pf-count, .pf-crown) { position: absolute; padding: 2px 4px; border-radius: 5px; background: rgb(0 0 0 / .66); color: #FFF; font-size: 10px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pf-card .pf-np, .pf-card .pf-mlb { top: 3px; left: 3px; }
+.pf-card .pf-mlb { background: var(--k-accent); color: var(--k-on-accent); font-weight: 600; }
+.pf-card .pf-bond { top: 3px; right: 3px; }
+.pf-card .pf-crown { top: 19px; right: 3px; background: var(--k-accent); color: var(--k-on-accent); }
+.pf-card .pf-count { bottom: 3px; right: 3px; }
+.pf-card .pf-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; gap: 2px; padding: 10px 3px 2px; background: linear-gradient(0deg, rgb(0 0 0 / .78), transparent); color: #FFF; font-size: 9.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pf-card .pf-foot > b { font-weight: 600; }
+
+/* Imported duplicates share a name, rarity and class. Every row is an owned card. */
+.pf-copy-mode > button { min-height: 30px; padding: 0 14px; font-size: 13px; }
+.pf-copy-mode > button:hover:not(.is-on) { background: var(--k-fill-2); }
+.pf-copy-mode > button:focus-visible { outline: 2px solid var(--k-accent); }
+.pf-copy-time { margin-inline-start: auto; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pf-copies { user-select: text; }
+.pf-copies > p { color: var(--muted); font-size: 13px; margin: 0 0 12px; line-height: 1.6; }
+.pf-copy-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; align-items: start; }
+@media (max-width:835px) { .pf-copy-grid { grid-template-columns: 1fr; } }
+.pf-copy-group { border-radius: 11px; overflow: hidden; border: 1px solid var(--k-sep); }
+.pf-copy-group h3 { display: flex; gap: 10px; align-items: center; margin: 0; padding: 12px 14px; background: var(--k-fill); }
+.pf-copy-group h3 span { flex: none; color: var(--k-accent); font-size: 13px; font-weight: 600; }
+.pf-copy-group h3 strong { flex: 1; overflow-wrap: anywhere; font-size: 15px; }
+.pf-copy-group h3 small { flex: none; font-size: 12px; color: var(--muted); font-weight: 400; }
+.pf-copy-group table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: center; }
+.pf-copy-group th { color: var(--muted); font-size: 12px; font-weight: 500; padding: 8px; }
+.pf-copy-group td { font-size: 13px; border-top: 1px solid var(--k-sep); padding: 9px; }
+.pf-copy-group td.is-unlocked { color: var(--warning); }
+@media (max-height:660px) {
+  .pf-copy-group h3 { padding-block: 8px; }
+  .pf-copy-group :is(th, td) { padding-block: 6px; }
+}
+
+/* ---- 职阶星图 ---- */
+.pf-boards { flex: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+.pf-board { gap: 8px; }
+.pf-board > header { margin-bottom: 0; }
+.pf-board > header > small { color: var(--muted); font-size: 12px; }
+.pf-board > header > small.is-full { color: var(--gold-hi); font-weight: 700; }
+.pf-board-icon { flex: none; width: 22px; height: 22px; object-fit: contain; }
+.pf-board-icon.pf-nopic { display: none; }
+.pf-locks { color: var(--muted); font-size: 11px; }
+.pf-map { display: block; width: 100%; aspect-ratio: 1.25; }
+.pf-map line { stroke: rgb(var(--k-lit) / .2); }
+.pf-map line.on { stroke: var(--k-accent); }
+.pf-map circle { fill: rgb(var(--k-lit) / .08); stroke: rgb(var(--k-lit) / .3); stroke-width: 2; }
+.pf-map circle.on { fill: var(--gold-hi); stroke: var(--k-accent); }
+.pf-map circle.start { fill: var(--k-accent); }
+.pf-map circle.lock { stroke: var(--warning); stroke-dasharray: 4 3; }
+.pf-map circle.lock.open { stroke-dasharray: none; }
+
+/* ---- 抽卡 ---- */
+.pf-free { display: flex; flex-direction: column; }
+.pf-free > small { color: var(--muted); font-size: 11px; }
+.pf-luck > .k-note, .pf-calc > .k-note { margin: 0; }
+.pf-num { width: 96px; text-align: right; font-variant-numeric: tabular-nums; }
+.pf-rate-pick { max-width: 210px; }
+.pf-unit { color: var(--muted); }
+.pf-gacha-sum { white-space: pre-line; }
+
+/* the account's 5★ rate: one hero figure, its colour from how it reads against the banner rate */
+.pf-hero { --tone: var(--muted); position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 8px; padding: 12px 14px;
+  border-radius: 12px; border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 16%, transparent), var(--k-fill) 70%); overflow: hidden; }
+.pf-hero-text { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.pf-hero-text > span { color: var(--muted); font-size: 11px; }
+.pf-hero-text > b { color: var(--tone); font-size: 34px; font-weight: 800; line-height: 1.1; letter-spacing: -.5px; }
+.pf-hero-text > b > small { font-size: 18px; font-weight: 700; margin-left: 2px; }
+.pf-hero-text > small { color: var(--muted); font-size: 12px; }
+.pf-hero-tier { flex: none; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  color: var(--tone); background: color-mix(in srgb, var(--tone) 16%, transparent); border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); }
+.pf-hero.is-blessed { --tone: var(--gold-hi); border-color: var(--gold); box-shadow: 0 0 18px color-mix(in srgb, var(--gold) 35%, transparent); }
+.pf-hero.is-blessed > .pf-hero-text > b { background: linear-gradient(100deg, var(--gold-deep), var(--gold-hi) 45%, var(--gold) 55%, var(--gold-deep));
+  background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: pf-shine 3.2s linear infinite; }
+.pf-hero.is-blessed::after { content: '★'; position: absolute; right: -6px; bottom: -22px; font-size: 92px; line-height: 1; color: var(--gold); opacity: .12; pointer-events: none; }
+.pf-hero.is-lucky { --tone: var(--gold); }
+.pf-hero.is-par { --tone: var(--success); }
+.pf-hero.is-unlucky { --tone: var(--warning); }
+.pf-hero.is-cursed { --tone: var(--danger); }
+.pf-hero.is-cursed > .pf-hero-text > b { text-decoration: underline wavy color-mix(in srgb, var(--danger) 50%, transparent); text-underline-offset: 5px; text-decoration-thickness: 1px; }
+@keyframes pf-shine { to { background-position: -220% 0; } }
+
+@media (max-width: 1100px) {
+  .pf-split, .pf-split.is-even { grid-template-columns: minmax(0, 1fr); }
+  .pf-search { width: 140px; }
+}
+
+/* ---- 获取用户数据 (the bar action and the state beside it) ---- */
+.pf-acquire { flex: none; display: flex; align-items: center; gap: 6px; }
+.pf-acquire > .k-btn:disabled { opacity: .68; }
+.pf-acquire-msg { flex: none; margin: 0 20px 14px; padding: 8px 12px; border-radius: 10px; background: var(--k-fill); color: var(--fg); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+.pf-acquire-msg.is-error { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+.pf-acquire-msg.is-same { color: var(--muted); }
+.pf-acquire-msg.is-running { color: var(--muted); }

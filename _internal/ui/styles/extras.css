@@ -1,0 +1,244 @@
+/* WitchGO's own pieces, over witch.css (the old program's look): what the old
+   program had no rule for, in the same tokens and shapes. */
+/* WitchGO mounts the shell in #app; in the old page #app was the shell itself */
+#app { height: 100%; }
+:root {
+  --danger: var(--error);
+}
+.banners { position: fixed; left: 50%; top: 44px; transform: translateX(-50%); z-index: 60; display: grid; gap: 6px; width: min(560px, calc(100% - 80px)); pointer-events: none; }
+.banners:empty { display: none; }
+/* a popover (shell.js: over an open dialog too): the browser's popover box, only ours */
+.banners[popover] { inset: auto; left: 50%; top: 44px; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: transparent; color: inherit; }
+.banners[popover]:not(:popover-open) { display: none; }
+.banners > * { pointer-events: auto; }
+.toasts[popover] { inset: auto; left: 50%; bottom: 26px; top: auto; height: auto; margin: 0; padding: 0; border: 0; overflow: visible; background: transparent; color: inherit; }
+.toasts[popover]:not(:popover-open) { display: none; }
+.banner { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--tile-radius); background: var(--pop); border: 1px solid var(--line-2); box-shadow: 0 10px 30px hsl(var(--hue) var(--sat) 2% / .6); animation: fade .2s ease-out; }
+.banner > span { flex: 1; min-width: 0; }
+.banner.warn { border-color: rgba(241, 199, 102, .5); color: var(--warning); }
+.banner.error { border-color: rgba(255, 123, 123, .5); color: var(--error); }
+.loading { padding: 28px; color: var(--weak); }
+.muted { color: var(--muted); }
+/* bare form controls (no .field or .k-field of their own) look like the old .field */
+:is(.workspace, .modal) select:not(.field):not(.k-field):not(.plain):not(.bond-form):not(.bt-form),
+:is(.workspace, .modal) input:is([type="text"], [type="number"], [type="search"], :not([type])):not(.field):not(.k-field):not(.plain) {
+  height: 32px; border-radius: var(--ctl-radius); border: 1px solid var(--line-2); background-color: var(--input); padding: 0 12px; min-width: 0; outline: none;
+  transition: border-color .15s; user-select: text; box-shadow: inset 0 2px 6px hsl(var(--hue) var(--sat) 2% / .5); color: var(--fg); }
+:is(.workspace, .modal) select:not(.field):not(.k-field):not(.plain):not(.bond-form):not(.bt-form) {
+  appearance: none; -webkit-appearance: none; padding-left: 10px; padding-right: 24px; text-overflow: ellipsis; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' fill='none' stroke='%23E6D9B0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; background-size: 11px; }
+:is(.workspace, .modal) :is(select, input):not(.field):not(.k-field):not(.plain):hover:not(:disabled) { border-color: var(--line-hi); }
+:is(.workspace, .modal) :is(select, input):not(.field):not(.k-field):not(.plain):focus { border-color: var(--gold); }
+:is(.workspace, .modal) :is(select, input):not(.field):not(.k-field):not(.plain):disabled { opacity: .45; }
+/* the old .is-on states, where WitchGO's markup says aria-pressed */
+.seg button[aria-pressed="true"] { background: linear-gradient(90deg, rgba(230, 217, 176, .24), rgba(230, 217, 176, .08)); color: var(--gold-hi); font-weight: 700; }
+.chip[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-hi); background: var(--wash-on); }
+
+/* ---- pages and dialogs (from components.css) ---- */
+
+.muted { color: var(--muted); }
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.icon-btn:hover { background: var(--btn-hi); color: var(--gold-hi); }
+
+.toggle { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; white-space: nowrap; }
+
+/* ---- badges and banners -------------------------------------------------- */
+.banner.warn { border-color: var(--warning); background: var(--warn-soft); color: var(--warning); }
+.banner.error { border-color: var(--error); background: var(--error-soft); color: var(--error); }
+
+/* Single screenshot used only for recording a quest route. */
+.route-snapshot { display: grid; justify-items: center; gap: 12px; margin: 14px 0 4px; }
+.route-snapshot .route-image {
+  display: block;
+  min-width: 0;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 48vh;
+  border-radius: var(--tile-radius);
+  box-shadow: 0 0 0 1px var(--line-2);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+}
+.kv { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 13px; align-items: center; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; min-width: 0; }
+.pic { display: block; height: 34px; max-width: 100%; border-radius: 4px; border: 1px solid var(--line-2); object-fit: cover; }
+.pic.ce { height: 20px; }
+
+.chip-btn { border: 0; background: transparent; color: inherit; cursor: pointer; padding: 2px 7px; border-radius: 3px; font-size: 13px; }
+.chip-btn:hover:not(:disabled) { background: var(--btn-hi); color: var(--gold-hi); }
+.chip-btn:disabled { opacity: .35; cursor: default; }
+
+.picker-face { display: grid; justify-items: center; gap: 2px; padding: 4px; border: 1px solid transparent; border-radius: var(--ctl-radius); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.picker-face img { width: 64px; height: 64px; object-fit: cover; border-radius: 4px; }
+.picker-face span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.picker-face small { color: var(--muted); font-size: 11px; }
+.picker-face:hover { background: var(--sel); }
+.picker-face.on { border-color: var(--gold); background: var(--wash-on); }
+.bond-pos .toggle { display: flex; margin-top: 2px; }
+.bond-face { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 4px; border: 1px solid var(--line-2); object-fit: cover; color: var(--weak); background: var(--well); flex: none; }
+.bond-face.small { width: 26px; height: 26px; }
+.bond-ce-img, .bond-rank-ce, .bond-bd-ce, .bond-tile-img, .bond-own-img, .bond-spot-img { width: 28px; height: 28px; border-radius: 3px; object-fit: cover; flex: none; }
+:is(.bond-ce-img, .bond-rank-ce, .bond-bd-ce, .bond-tile-img, .bond-own-img, .bond-spot-img).none { border: 1px dashed var(--line-2); display: inline-block; }
+.bond-tile-img, .bond-own-img { width: 44px; height: 44px; }
+.bond-ce-tile .bond-tile-img { grid-row: 1 / 3; }
+.bond-ce-tile.on { border-color: var(--gold); background: var(--wash-on); }
+
+/* ---- 编队: editing on the stage (from the old 阵容 page) ---------------- */
+.art-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); max-height: 60vh; overflow: auto; }
+.art-choice, .picture-choice { display: grid; gap: 4px; justify-items: center; padding: 4px; border: 1px solid transparent; border-radius: var(--ctl-radius); background: transparent; color: inherit; cursor: pointer; font-size: 12px; }
+.art-choice img { width: 100%; aspect-ratio: 512 / 724; object-fit: cover; border-radius: 4px; }
+.art-choice:hover, .picture-choice:hover { background: var(--sel); }
+.art-choice.on, .picture-choice.on { border-color: var(--gold); background: var(--wash-on); }
+.picture-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.picture-choice img { width: 100%; border-radius: 4px; }
+.confirm-body { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.confirm-art { width: 150px; border-radius: 8px; border: 1px solid var(--line-2); }
+.confirm-art.none { display: grid; place-items: center; height: 200px; color: var(--weak); font-size: 12px; }
+
+.confirm-ces { display: grid; gap: 4px; }
+.cd-svt-text .muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cd-head { margin: 0; font-size: 14px; }
+.cd .seq-list { flex: none; overflow: visible; }      /* its own rows' height (.seq-list fills a column elsewhere) */
+
+/* 检测新从者 */
+.servant-new { width: 100%; border-collapse: collapse; font-size: 13px; }
+.servant-new th, .servant-new td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
+.servant-new th { color: var(--muted); font-weight: normal; }
+.servant-name { width: 12em; }
+.servant-results li.ok { color: var(--success); }
+
+/* the old dialogs are plain divs over the page; WitchGO's sit in a <dialog> for focus and Escape */
+dialog.wa-dialog { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: none; color: var(--fg); overflow: visible; }
+dialog.wa-dialog::backdrop { background: transparent; }
+dialog.wa-dialog:focus { outline: none; }
+
+.modal:focus { outline: none; }
+
+/* ---- 助战: the support editor (components/support.js), on 出击 and 战斗 ---- */
+.support-panel { display: grid; grid-template-columns: 76px 1fr; gap: 12px 14px; align-items: start; }
+.support-panel .sp-row { display: contents; }
+.sp-label { color: var(--gold); font-size: 12px; font-weight: 700; letter-spacing: .06em; padding-top: 5px; }
+.sp-body, .sp-servant { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; min-width: 0; }
+.sp-servant { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.sp-ces { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.sp-slot { min-width: 44px; color: var(--muted); font-size: 12px; }
+.sp-ce { display: inline-flex; align-items: center; border: 1px solid var(--line-2); border-radius: 6px; overflow: hidden; max-width: 100%; }
+.sp-ce.is-bad { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
+.sp-ce-pick { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: inherit; cursor: pointer; padding: 3px 4px 3px 3px; font-size: 12.5px; min-width: 0; }
+.sp-ce-pick img { height: 30px; width: 104px; object-fit: cover; border-radius: 4px; }
+/* the support servant's picture: square, the face in the middle (a saved support picture is cut
+   wide, 210x110; Atlas's face is square), on the line of its name */
+.sv-face { flex: none; display: inline-block; vertical-align: middle; width: 30px; height: 30px; padding: 0; border-radius: 4px; object-fit: cover; object-position: center; }
+.sp-ce-pick img.sv-face { width: 30px; height: 30px; }
+.kv-face { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.kv-face .sv-face { width: 34px; height: 34px; border: 1px solid var(--line-2); }
+.sp-ce-pick span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 180px; }
+.sp-ce-pick:hover:not(:disabled) { background: var(--sel); }
+.sp-add { height: 30px; padding: 0 12px; border: 1px dashed var(--line-2); border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 12.5px; }
+.sp-add:hover:not(:disabled) { color: var(--fg); border-color: var(--gold); }
+.sp-inline { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12.5px; color: var(--muted); }
+.sp-conds { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; align-items: center; padding-top: 4px; }
+.sp-unit { flex-direction: row; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.sp-unit .sp-inline { gap: 4px; }
+.sp-unit input.num { width: 64px; }
+.sp-conds .check, .sp-body > .check { font-size: 12.5px; }
+.field.mini.num { width: 64px; }
+.support-panel.is-locked { opacity: .7; }
+@media (max-width: 640px) {
+  .support-panel { grid-template-columns: 1fr; gap: 6px; }
+  .sp-label { padding-top: 8px; }
+}
+
+/* 关卡 (关卡导航): the picker and the route recorder */
+.quest-now { margin: 0 0 8px; }
+/* one height whatever is listed (a war with a few quests, a tab with a few wars): the dialog kept shrinking
+   to the shorter list; both lists fill their column and scroll inside it */
+.quest-pick { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 12px; height: min(420px, 56vh); min-height: 260px; }
+.quest-wars, .quest-quests { display: flex; flex-direction: column; gap: 6px; min-width: 0; min-height: 0; }
+.quest-quests > p { margin: 0; }
+.quest-pick .quest-list { flex: 1 1 0; min-height: 0; max-height: none; }
+.quest-wars .field { width: 100%; }
+.quest-list { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow-y: auto; border: 1px solid var(--line); border-radius: 4px; }
+.quest-item { display: block; width: 100%; text-align: left; padding: 6px 10px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; cursor: pointer; font-size: 12.5px; }
+.quest-item:hover { background: var(--sel); }
+.quest-item.is-on { color: var(--gold-hi); background: linear-gradient(90deg, rgba(230, 217, 176, .2), rgba(230, 217, 176, .04)); }
+.quest-item em { font-style: normal; color: var(--gold); }
+.quest-item .quest-class { display: inline-block; padding: 0 6px; margin-left: 2px; border: 1px solid var(--line-2); border-radius: 3px 7px 3px 3px; font-size: 11.5px; line-height: 17px; color: var(--fg); opacity: .85; }
+.quest-route { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.quest-route .field { flex: 1; min-width: 0; }
+.quest-routes { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; max-height: 220px; overflow-y: auto; }
+.quest-routes li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 4px 8px; border-radius: 8px;
+  background: color-mix(in srgb, currentColor 5%, transparent); }
+.quest-routes li .grow { flex: 1; }
+.quest-routes li .field { flex: 1; min-width: 140px; }
+@media (max-width: 760px) {
+  .quest-pick { grid-template-columns: 1fr; height: auto; }
+  .quest-pick .quest-list { flex: none; max-height: 320px; }
+}
+
+/* the failure dialog */
+.fail-message { font-size: 15px; font-weight: 600; margin: 0 0 6px; }
+.fail-detail { margin: 0 0 10px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--input);
+  font-size: 12px; white-space: pre-wrap; word-break: break-all; max-height: 90px; overflow: auto; }
+.fail-body { display: flex; gap: 14px; align-items: flex-start; }
+.fail-body .kv { flex: 1; min-width: 0; }
+.fail-shot { flex: none; display: flex; flex-direction: column; align-items: center; gap: 4px; text-decoration: none; }
+.fail-shot img { width: 260px; border: 1px solid var(--line-2); border-radius: 4px; }
+.fail-steps { margin-top: 10px; }
+.fail-steps ol { margin: 4px 0 0; padding-left: 18px; font-size: 12.5px; max-height: 150px; overflow: auto; }
+.fail-steps em { font-style: normal; color: var(--muted); margin-right: 6px; }
+@media (max-width: 760px) { .fail-body { flex-direction: column; } .fail-shot img { width: 100%; } }
+
+/* the open team's save state and 撤销 (components/teamstate.js), on 出击 and 战斗 */
+/* only its words give way in a tight bar (…): 保存 / 放弃更改 keep their width, and the block never gets narrower
+   than them (it was squeezed to less, and 放弃更改 slid under 撤销) */
+.tf-state { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tf-state > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tf-state > button { flex: none; }
+.tf-state i { flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--weak); }
+.tf-state.is-saved i { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.tf-state.is-busy i { background: var(--warning); }
+.tf-state.is-bad { color: var(--error); }
+.tf-state.is-bad i { background: var(--error); box-shadow: 0 0 6px var(--error); }
+.tf-state.is-unsaved { color: var(--warning); }
+.tf-state.is-unsaved i { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+.tf-state .chip-btn { font-size: 12px; padding: 1px 7px; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); }
+.tf-state .chip-btn.primary { color: var(--gold-hi); border-color: color-mix(in srgb, var(--gold-hi) 55%, transparent); }
+.tf-undo { white-space: nowrap; }
+
+/* 重命名 / 另存为 (components/teamstate.js TeamNameDialog) */
+.tn { display: flex; flex-direction: column; gap: 8px; }
+.tn-hint { margin: 0 0 6px; line-height: 1.6; }
+.tn-label { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--muted); }
+.tn-input { width: 100%; height: 38px; font-size: 15px; }
+.tn-file { display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 12px; color: var(--muted); }
+.tn-file-label { flex: none; }
+.tn-file code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: inherit; color: var(--fg); opacity: .8; }
+.tn-status { margin: 0; min-height: 18px; font-size: 12px; line-height: 1.5; }
+.tn-status.is-error { color: var(--error); }
+.tn-status.is-note { color: var(--warning); }
+
+/* the servant picker's class filter: the game's class marks, not their English names */
+.chip.cls-chip { min-width: 34px; height: 38px; padding: 0 1px; display: inline-grid; place-items: center; }
+.chip.cls-chip > img { position: relative; top: -3px; width: 32px; height: 32px; object-fit: contain; display: block; opacity: .7; transition: opacity .12s, transform .12s; }
+.chip.cls-chip:hover > img { opacity: 1; transform: scale(1.08); }
+.chip.cls-chip.is-on > img { opacity: 1; }
+:is(.modal, .pop-panel) .chip.cls-chip { height: 38px; border-radius: 10px; }
+.chips:has(> .cls-chip) { gap: 6px; align-items: center; }
+.chips:has(> .cls-chip) > .chip:not(.cls-chip) { margin-right: 12px; }
+/* the servant faces a size smaller, so more show at once */
+.picker-grid.servant-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 12px 8px; }
